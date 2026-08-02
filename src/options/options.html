@@ -17,7 +17,13 @@
           </p>
           <form class="rename" id="rename">
             <label class="visually-hidden" for="name-input">Pet name</label>
-            <input id="name-input" type="text" maxlength="20" autocomplete="off" placeholder="Name your buddy" />
+            <input
+              id="name-input"
+              type="text"
+              maxlength="20"
+              autocomplete="off"
+              placeholder="Name your buddy"
+            />
             <button class="toggle" type="submit">Save</button>
           </form>
         </div>
@@ -26,7 +32,7 @@
       <!-- Four numbers, no chart: these are single values, not trends -->
       <section class="tiles" aria-label="Totals">
         <div class="tile">
-          <p class="tile-value" id="stat-total">0m</p>
+          <p class="tile-value" id="stat-total">0min</p>
           <p class="tile-label">Focused</p>
         </div>
         <div class="tile">
@@ -46,7 +52,9 @@
       <section class="panel">
         <div class="panel-head">
           <h2>Your year</h2>
-          <button class="toggle" id="view-toggle" aria-pressed="false">Table view</button>
+          <button class="toggle" id="view-toggle" aria-pressed="false">
+            Table view
+          </button>
         </div>
 
         <div id="heatmap-view">
@@ -63,9 +71,14 @@
         <!-- Same data, readable without relying on colour -->
         <div id="table-view" hidden>
           <table class="days">
-            <caption class="visually-hidden">Minutes focused per day</caption>
+            <caption class="visually-hidden">
+              Minutes focused per day
+            </caption>
             <thead>
-              <tr><th scope="col">Day</th><th scope="col">Focused</th></tr>
+              <tr>
+                <th scope="col">Day</th>
+                <th scope="col">Focused</th>
+              </tr>
             </thead>
             <tbody id="days-body"></tbody>
           </table>
@@ -88,7 +101,9 @@
         </p>
 
         <form class="add-domain" id="add-domain">
-          <label class="visually-hidden" for="domain-input">Domain to block</label>
+          <label class="visually-hidden" for="domain-input"
+            >Domain to block</label
+          >
           <input
             id="domain-input"
             type="text"
@@ -106,7 +121,12 @@
         <h2>Your pet on pages</h2>
         <div class="setting">
           <p class="setting-label">Size</p>
-          <div class="choices" id="pet-size" role="group" aria-label="Pet size"></div>
+          <div
+            class="choices"
+            id="pet-size"
+            role="group"
+            aria-label="Pet size"
+          ></div>
         </div>
       </section>
 

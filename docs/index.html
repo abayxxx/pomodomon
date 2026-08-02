@@ -31,7 +31,6 @@
       }
 
       :root {
-        --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
         --display: "Pixel", ui-monospace, "Courier New", monospace;
       }
 
@@ -66,7 +65,9 @@
           linear-gradient(90deg, var(--grid) 1px, transparent 1px);
         background-size: 8px 8px;
         color: var(--ink);
-        font: 16px/1.6 var(--sans);
+        /* Silkscreen needs smaller type and far looser leading than a sans:
+           every glyph is a capital, so lines run long and sit tight. */
+        font: 13px/1.95 var(--display);
         -webkit-font-smoothing: antialiased;
       }
 
@@ -125,10 +126,11 @@
       }
 
       .tagline {
-        max-width: 30ch;
-        margin: 12px auto 0;
+        max-width: 34ch;
+        margin: 14px auto 0;
         color: var(--ink-soft);
-        font-size: clamp(17px, 3.4vw, 20px);
+        font-size: clamp(12px, 2.6vw, 14px);
+        line-height: 1.9;
       }
 
       .cta {
@@ -173,9 +175,10 @@
       }
 
       .note {
-        margin-top: 14px;
+        margin-top: 16px;
         color: var(--ink-soft);
-        font-size: 14px;
+        font-size: 11px;
+        line-height: 1.9;
       }
 
       /* --- sections -------------------------------------------------------- */
@@ -225,9 +228,9 @@
       }
 
       figcaption {
-        margin-top: 12px;
+        margin-top: 14px;
         color: var(--ink-soft);
-        font-size: 14px;
+        font-size: 11px;
       }
 
       .grid {
@@ -253,9 +256,10 @@
       }
 
       .card p {
-        margin-top: 6px;
+        margin-top: 8px;
         color: var(--ink-soft);
-        font-size: 15px;
+        font-size: 11px;
+        line-height: 1.95;
       }
 
       .stages {
@@ -314,16 +318,17 @@
 
       .stage span {
         color: var(--ink-soft);
-        font-size: 14px;
+        font-size: 10px;
       }
 
       ol.steps {
         margin: 22px 0 0;
-        padding-left: 22px;
+        padding-left: 24px;
         color: var(--ink-soft);
+        font-size: 12px;
       }
 
-      ol.steps li { margin-bottom: 6px; }
+      ol.steps li { margin-bottom: 10px; }
 
       code {
         padding: 2px 6px;
@@ -331,7 +336,7 @@
         background: var(--surface);
         border: 2px solid var(--edge);
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 0.9em;
+        font-size: 0.95em;
         color: var(--ink);
       }
 
@@ -340,7 +345,8 @@
       footer {
         padding: 34px 0 64px;
         color: var(--ink-soft);
-        font-size: 14px;
+        font-size: 11px;
+        line-height: 2;
         text-align: center;
       }
 

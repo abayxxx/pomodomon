@@ -395,10 +395,14 @@ system the landing page and the extension looked like two different products —
 and the extension has no dark mode to match. A landing page should look like
 the thing it advertises.
 
-**Type is split in two.** Headings, buttons and numbers use `--display`, a
-pixel face; paragraphs use `--sans`. Body text in a pixel font is slow to read,
-and the popup is 260px wide with a countdown you check at a glance — so the
-display face carries the character and prose stays comfortable.
+**Everything is set in the pixel face**, prose included. That's a deliberate
+trade: Silkscreen renders lowercase as small capitals, so paragraphs read as
+caps and lose the word shapes the eye uses to scan. In exchange the identity is
+unmistakable and nothing on screen looks borrowed from a different design.
+
+It only works with a retune, not a font swap: prose runs at 11–13px with
+line-height near 1.9, where a sans would sit at 15–16px and 1.5. Every glyph is
+a capital, so lines run long and sit tight without the extra leading.
 
 The face is **Silkscreen** (OFL), self-hosted in `assets/fonts/` and
 `docs/fonts/` — two copies, because Pages serves `docs/` as the site root and

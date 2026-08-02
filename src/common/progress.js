@@ -5,10 +5,10 @@
 // counting rules that keep it un-cheeseable live in the service worker — only
 // completed focus sessions are banked, minus any time the machine sat idle.
 
-import { api } from './api.js';
-import { toArray, toCount, toText, toTimestamp } from './sanitise.js';
+import { api } from "./api.js";
+import { toArray, toCount, toText, toTimestamp } from "./sanitise.js";
 
-export const PROFILE_KEY = 'profile';
+export const PROFILE_KEY = "profile";
 
 /**
  * A life arc, not RPG tiers — the same creature getting cosier (DESIGN.md
@@ -16,9 +16,9 @@ export const PROFILE_KEY = 'profile';
  * Pomodoros to the middle stage, a couple of months to grown.
  */
 export const STAGES = [
-  { id: 0, name: 'baby', label: 'Sleepy baby', minMinutes: 0 },
-  { id: 1, name: 'student', label: "Lil' student", minMinutes: 300 },
-  { id: 2, name: 'scholar', label: 'Cosy scholar', minMinutes: 1200 },
+  { id: 0, name: "baby", label: "Sleepy baby", minMinutes: 0 },
+  { id: 1, name: "student", label: "Lil' student", minMinutes: 300 },
+  { id: 2, name: "scholar", label: "Cosy scholar", minMinutes: 1200 },
 ];
 
 export const DEFAULT_PROFILE = Object.freeze({
@@ -38,7 +38,10 @@ export const DEFAULT_PROFILE = Object.freeze({
 });
 
 export function stageFor(totalMinutes) {
-  return STAGES.reduce((best, stage) => (totalMinutes >= stage.minMinutes ? stage : best), STAGES[0]);
+  return STAGES.reduce(
+    (best, stage) => (totalMinutes >= stage.minMinutes ? stage : best),
+    STAGES[0],
+  );
 }
 
 export function stageLabel(id) {
@@ -48,8 +51,8 @@ export function stageLabel(id) {
 /** Local calendar day, not UTC — a user's "today" is their own midnight. */
 export function dayKey(date) {
   const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
 
@@ -57,7 +60,10 @@ export function dayKey(date) {
 export const MAX_NAME_LENGTH = 20;
 
 export function normaliseName(input) {
-  const trimmed = (input ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_NAME_LENGTH);
+  const trimmed = (input ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, MAX_NAME_LENGTH);
   return trimmed || null;
 }
 
@@ -66,7 +72,7 @@ export function normaliseName(input) {
  * either way: "Mochi is proud of you" / "Your buddy is proud of you".
  */
 export function displayName(profile) {
-  return profile?.petName || 'Your buddy';
+  return profile?.petName || "Your buddy";
 }
 
 /**
@@ -78,13 +84,15 @@ export const MILESTONE_HOURS = [1, 5, 10, 25, 50, 100, 250, 500, 1000];
 /** The milestone crossed by going from `beforeMinutes` to `afterMinutes`, if any. */
 export function milestoneCrossed(beforeMinutes, afterMinutes) {
   return (
-    MILESTONE_HOURS.find((hours) => beforeMinutes < hours * 60 && afterMinutes >= hours * 60) ?? null
+    MILESTONE_HOURS.find(
+      (hours) => beforeMinutes < hours * 60 && afterMinutes >= hours * 60,
+    ) ?? null
   );
 }
 
 /** A 'YYYY-MM-DD' key back to a local Date at midnight. */
 export function parseDay(key) {
-  const [year, month, day] = key.split('-').map(Number);
+  const [year, month, day] = key.split("-").map(Number);
   return new Date(year, month - 1, day);
 }
 
@@ -116,7 +124,7 @@ export function isNeglected(profile, now = Date.now()) {
 export function formatDuration(totalMinutes) {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  if (!hours) return `${minutes}m`;
+  if (!hours) return `${minutes}minutes`;
   return minutes ? `${hours}h ${minutes}m` : `${hours}h`;
 }
 
@@ -132,7 +140,10 @@ export function applyFocus(profile, minutes, at = Date.now()) {
 
   const totalFocusMinutes = profile.totalFocusMinutes + minutes;
   const day = dayKey(new Date(at));
-  const history = { ...profile.history, [day]: (profile.history[day] ?? 0) + minutes };
+  const history = {
+    ...profile.history,
+    [day]: (profile.history[day] ?? 0) + minutes,
+  };
 
   const stage = stageFor(totalFocusMinutes).id;
   const grew = stage > profile.stage;
@@ -152,7 +163,10 @@ export function applyFocus(profile, minutes, at = Date.now()) {
   else streak = 1;
 
   return {
-    milestoneHours: milestoneCrossed(profile.totalFocusMinutes, totalFocusMinutes),
+    milestoneHours: milestoneCrossed(
+      profile.totalFocusMinutes,
+      totalFocusMinutes,
+    ),
     profile: {
       ...profile,
       totalFocusMinutes,
@@ -176,11 +190,11 @@ const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
  * assumes nothing about what comes back — see sanitise.js.
  */
 export function sanitiseProfile(raw) {
-  const source = raw && typeof raw === 'object' ? raw : {};
+  const source = raw && typeof raw === "object" ? raw : {};
 
   const history = {};
   const storedHistory = source.history;
-  if (storedHistory && typeof storedHistory === 'object') {
+  if (storedHistory && typeof storedHistory === "object") {
     for (const [day, minutes] of Object.entries(storedHistory)) {
       const value = toCount(minutes, { fallback: 0 });
       // A day with no minutes would draw as an empty cell anyway.
@@ -211,7 +225,7 @@ export function sanitiseProfile(raw) {
     streak,
     // Best can never be less than the run currently in progress.
     bestStreak: Math.max(toCount(source.bestStreak), streak),
-    lastStudyDate: DAY_KEY.test(lastStudyDate ?? '') ? lastStudyDate : null,
+    lastStudyDate: DAY_KEY.test(lastStudyDate ?? "") ? lastStudyDate : null,
   };
 }
 

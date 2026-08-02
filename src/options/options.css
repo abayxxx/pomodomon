@@ -33,8 +33,6 @@
   --heat-2: #7fd3b0;
   --heat-3: #4fae8b;
   --heat-4: #2f7f63;
-
-  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: "Pixel", ui-monospace, "Courier New", monospace;
 }
 
@@ -57,7 +55,7 @@ body {
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 8px 8px;
   color: var(--ink);
-  font: 15px/1.5 var(--sans);
+  font: 12px/1.9 var(--display);
 }
 
 .page {
@@ -138,7 +136,8 @@ h2 {
 .sub,
 .empty {
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 11px;
+  line-height: 1.9;
 }
 
 /* --- stat tiles ----------------------------------------------------------- */
@@ -165,9 +164,9 @@ h2 {
 }
 
 .tile-label {
-  margin-top: 2px;
+  margin-top: 6px;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 10px;
 }
 
 /* --- panels --------------------------------------------------------------- */
@@ -278,7 +277,7 @@ h2 {
 
 .month {
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 9px;
   line-height: 1;
   white-space: nowrap;
 }
@@ -291,7 +290,7 @@ h2 {
 
 .legend-label {
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .legend-steps {
@@ -309,16 +308,16 @@ h2 {
 
 .days th,
 .days td {
-  padding: 7px 4px;
+  padding: 8px 4px;
   border-bottom: 1px solid var(--line);
   text-align: left;
-  font-size: 14px;
+  font-size: 11px;
 }
 
 .days th {
   color: var(--ink-soft);
-  font-weight: 600;
-  font-size: 12px;
+  font-weight: 400;
+  font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -343,11 +342,11 @@ h2 {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 5px 4px 10px;
+  padding: 5px 5px 5px 10px;
   border: 2px solid var(--edge);
   border-radius: 0;
   background: var(--bg);
-  font-size: 14px;
+  font-size: 11px;
 }
 
 .blocklist li button {
@@ -420,7 +419,8 @@ h2 {
 
 .error {
   color: #b4453a;
-  font-size: 13px;
+  font-size: 10px;
+  line-height: 1.9;
 }
 
 /* --- settings ------------------------------------------------------------- */
@@ -433,7 +433,7 @@ h2 {
 
 .setting-label {
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 11px;
 }
 
 .choices {
@@ -507,7 +507,7 @@ h2 {
 
 .journey .when {
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 10px;
 }
 
 .visually-hidden {

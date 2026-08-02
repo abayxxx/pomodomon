@@ -19,7 +19,6 @@
   --blue: #5b8dd6;
   --edge: #3a4a5c;
   --grid: rgb(58 74 92 / 5%);
-  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: "Pixel", ui-monospace, "Courier New", monospace;
 }
 
@@ -45,7 +44,7 @@ body {
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 8px 8px;
   color: var(--ink);
-  font: 16px/1.5 var(--sans);
+  font: 13px/1.9 var(--display);
 }
 
 .card {
@@ -81,8 +80,9 @@ h1 {
 }
 
 .sub {
-  margin-top: 6px;
+  margin-top: 10px;
   color: var(--ink-soft);
+  font-size: 12px;
 }
 
 #remaining {
@@ -128,8 +128,8 @@ section {
   padding: 8px 14px;
   background: transparent;
   color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 400;
 }
 
 .primary:hover {

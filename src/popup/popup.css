@@ -21,7 +21,6 @@
   --edge: #3a4a5c;
   --shadow: #d9cebd;
   --grid: rgb(58 74 92 / 5%);
-  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: "Pixel", ui-monospace, "Courier New", monospace;
 }
 
@@ -44,7 +43,8 @@ body {
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 8px 8px;
   color: var(--ink);
-  font: 14px/1.45 var(--sans);
+  /* Small and loose: every Silkscreen glyph is a capital, and this is 260px wide. */
+  font: 11px/1.85 var(--display);
 }
 
 .card {
@@ -87,7 +87,8 @@ section {
 
 .naming-label {
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 10px;
+  line-height: 1.9;
 }
 
 .naming input {
@@ -117,7 +118,8 @@ section {
 }
 
 .profile {
-  font-size: 12px;
+  font-size: 10px;
+  line-height: 1.9;
   color: var(--ink-soft);
 }
 
@@ -126,7 +128,7 @@ section {
   background: none;
   color: var(--ink-soft);
   font: inherit;
-  font-size: 12px;
+  font-size: 10px;
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
