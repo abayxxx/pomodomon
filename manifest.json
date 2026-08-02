@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pomodomon",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Focus to raise your Pomodomon \u2014 a pixel creature that studies beside you, blocks distractions, and grows with every hour.",
   "permissions": [
     "alarms",
@@ -69,5 +69,6 @@
   "options_ui": {
     "page": "src/options/options.html",
     "open_in_tab": true
-  }
+  },
+  "homepage_url": "https://github.com/abayxxx/pomodomon"
 }

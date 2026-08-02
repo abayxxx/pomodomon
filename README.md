@@ -125,6 +125,14 @@ Prefer hand-drawn art? Drop in a sheet matching the layout in
 
 ---
 
+## Publishing
+
+`python3 tools/package.py` builds the Chrome Web Store zip from the manifest
+version, including only runtime files. [STORE.md](STORE.md) has the listing
+copy, the permission justifications, and a privacy policy ready to paste.
+
+---
+
 ## Open work
 
 - **Firefox** — MV3 there wants `background.scripts` instead of
@@ -144,3 +152,4 @@ more collectible creatures.
 | --- | --- |
 | [DESIGN.md](DESIGN.md) | the product thinking — what it should feel like, and what was deliberately left out |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | how it's built and why: the timer, blocking, growth, the art pipeline |
+| [STORE.md](STORE.md) | everything needed to publish to the Chrome Web Store |
