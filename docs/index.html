@@ -222,7 +222,8 @@
         text-align: center;
       }
 
-      .stage .pet {
+      .stage .pet,
+      .mood {
         width: 96px;
         height: 96px;
         background-size: 768px 4896px;
@@ -231,9 +232,26 @@
         from { background-position-x: 0; }
         to { background-position-x: -768px; }
       }
-      .stage .pet {
+      .stage .pet,
+      .mood {
         animation-name: play-sm;
       }
+
+      /* Six moods from the live sheet, each at the speed the extension plays
+         it. Row = stage * 17 + animation, at 1.5x. */
+      .moods {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .mood.study { background-position-y: -1728px; animation-duration: 1s; }
+      .mood.celebrate { background-position-y: -1824px; animation-duration: 0.6s; }
+      .mood.sad { background-position-y: -1920px; animation-duration: 2.4s; }
+      .mood.sleep { background-position-y: -2016px; animation-duration: 2.8s; }
+      .mood.sip { background-position-y: -2304px; animation-duration: 1.4s; }
+      .mood.think { background-position-y: -2688px; animation-duration: 1.8s; }
       .stage .baby-idle { background-position-y: -0px; }
       .stage .mid-idle { background-position-y: -1632px; }
       .stage .grown-idle { background-position-y: -3264px; }
@@ -308,7 +326,14 @@
         </p>
 
         <figure>
-          <img src="moods.png" width="636" alt="The pet studying, celebrating, looking sad, asleep, drinking tea, and thinking" />
+          <div class="moods">
+          <div class="pet mood study" role="img" aria-label="The pet studying"></div>
+          <div class="pet mood celebrate" role="img" aria-label="The pet celebrating"></div>
+          <div class="pet mood sad" role="img" aria-label="The pet looking sad"></div>
+          <div class="pet mood sleep" role="img" aria-label="The pet asleep"></div>
+          <div class="pet mood sip" role="img" aria-label="The pet drinking tea"></div>
+          <div class="pet mood think" role="img" aria-label="The pet thinking"></div>
+          </div>
           <figcaption>It studies when you study, and notices when you don't.</figcaption>
         </figure>
       </div>
