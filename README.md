@@ -7,10 +7,10 @@ work alongside you. Distracting sites are gated while the timer runs. Every
 minute you actually focus is banked — and your buddy grows on it.
 
 <p align="center">
-  <img src="docs/stages.png" width="416" alt="The pet at its three growth stages: a baby with a dummy, a student in round glasses, and a grown scholar in a mortarboard and scarf">
+  <img src="docs/stages.png" width="416" alt="The pet at its three growth stages: a baby in a propeller beanie, a student in a baseball cap, and a grown scholar in a mortarboard and scarf">
 </p>
 
-<p align="center"><em>Baby with a dummy → student in glasses → scholar in cap and scarf.<br>Roughly 5 and 20 hours of real focus apart.</em></p>
+<p align="center"><em>Propeller beanie → baseball cap → mortarboard and scarf.<br>Roughly 5 and 20 hours of real focus apart.</em></p>
 
 ---
 

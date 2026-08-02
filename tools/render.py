@@ -85,9 +85,15 @@ INK = {
     "accent": oklch(0.850, 0.150, 85),
     "accent_sh": oklch(0.700, 0.140, 68),
     "mark": oklch(0.450, 0.060, 250),
-    "dummy": oklch(0.900, 0.075, 30),
-    "dummy_ring": oklch(0.700, 0.150, 28),
-    "glass": oklch(0.380, 0.045, 250),
+    # Propeller beanie, in the toy-primary colours those actually come in.
+    "cap_red": oklch(0.620, 0.200, 28),
+    "cap_yellow": oklch(0.860, 0.170, 95),
+    "cap_blue": oklch(0.560, 0.160, 255),
+    "cap_green": oklch(0.720, 0.180, 145),
+    "cap_brim": oklch(0.640, 0.170, 145),
+    # Baseball cap.
+    "ball_cap": oklch(0.560, 0.150, 255),
+    "ball_brim": oklch(0.430, 0.120, 258),
     # Soft contact shadow on the ground.
     "shadow": oklch(0.780, 0.090, 150, alpha=90),
 }
@@ -117,16 +123,18 @@ class Stage:
         self.eye_scale = eye_scale
         # Props do most of the work of telling the stages apart. Size alone is
         # too subtle at 64px, especially when you only ever see one at a time.
-        self.dummy = props.get("dummy", False)
-        self.glasses = props.get("glasses", False)
+        # One hat each: the clearest way to tell three sizes of the same
+        # creature apart when you only ever see one of them at a time.
+        self.beanie = props.get("beanie", False)
+        self.ballcap = props.get("ballcap", False)
+        self.mortarboard = props.get("mortarboard", False)
         self.scarf = props.get("scarf", False)
-        self.cap = props.get("cap", False)
 
 
 STAGES = [
-    Stage("baby", 0.76, 1.12, dummy=True),
-    Stage("mid", 0.89, 1.0, glasses=True),
-    Stage("grown", 1.0, 0.92, scarf=True, cap=True),
+    Stage("baby", 0.76, 1.12, beanie=True),
+    Stage("mid", 0.89, 1.0, ballcap=True),
+    Stage("grown", 1.0, 0.92, scarf=True, mortarboard=True),
 ]
 
 
@@ -361,44 +369,63 @@ def draw_blush(canvas, body, stage):
                     canvas.put(cx + dx, cy + dy, INK["blush"])
 
 
-def draw_dummy(canvas, body):
-    """A baby's dummy, worn where the mouth would be."""
+def _dome(canvas, body, base_y, height, half, colour_at):
+    """A filled half-ellipse sitting on the head — the crown of a hat."""
+    for y in range(int(base_y - height), int(base_y) + 1):
+        t = (base_y - y) / height
+        width = half * math.sqrt(max(0.0, 1 - t * t))
+        for x in range(int(body.cx - width), int(body.cx + width) + 1):
+            canvas.put(x, y, colour_at(x))
+
+
+def draw_beanie(canvas, body):
+    """A propeller beanie. Segments run out from the centre, as they do on the
+    real thing, so the stripes stay symmetrical however wide the hat gets."""
     u = body.unit
-    mx = body.cx
-    my = body.cy + body.ry * 0.30
-    # Compact on purpose: the baby is small, and there are barely two pixels
-    # between its eyes and the ground line. A shield with a stubby handle
-    # reads at this size; a full hanging ring just dangles off the chin.
-    ink = RAMP["outline"]
-    # Outlined, or the pale shield melts into the body's light tone and all you
-    # read is the coral handle — which looks like a tongue sticking out.
-    shield = body.rx * 0.39
-    handle = body.rx * 0.17
+    half = body.rx * 0.62
+    base = body.cy - body.ry + 1.7 * u
 
-    canvas.rect(mx - shield, my - 1.5 * u, mx + shield, my + 1.1 * u, ink)
-    canvas.rect(mx - shield + 0.6 * u, my - 1.1 * u, mx + shield - 0.6 * u, my + 0.7 * u, INK["dummy"])
-    canvas.rect(mx - shield + 0.6 * u, my + 0.2 * u, mx + shield - 0.6 * u, my + 0.7 * u, INK["dummy_ring"])
-    # Stubby handle.
-    canvas.rect(mx - handle, my + 1.1 * u, mx + handle, my + 2.5 * u, ink)
-    canvas.rect(mx - handle + 0.5 * u, my + 1.1 * u, mx + handle - 0.5 * u, my + 2.1 * u, INK["dummy_ring"])
+    def segment(x):
+        d = abs(x + 0.5 - body.cx) / max(half, 0.001)
+        if d < 0.28:
+            return INK["cap_green"]
+        if d < 0.55:
+            return INK["cap_blue"]
+        if d < 0.80:
+            return INK["cap_yellow"]
+        return INK["cap_red"]
+
+    _dome(canvas, body, base, 4.4 * u, half, segment)
+    # Brim, a touch wider than the crown.
+    canvas.rect(body.cx - half - u, base, body.cx + half + u, base + 1.2 * u, INK["cap_brim"])
+
+    # Propeller: stalk, blades, hub.
+    apex = base - 4.4 * u
+    canvas.rect(body.cx - 0.5 * u, apex - 1.6 * u, body.cx + 0.5 * u, apex, INK["cap_green"])
+    canvas.rect(
+        body.cx - 3.4 * u, apex - 2.4 * u, body.cx + 3.4 * u, apex - 1.4 * u, INK["cap_blue"]
+    )
+    canvas.rect(
+        body.cx - 0.8 * u, apex - 2.6 * u, body.cx + 0.8 * u, apex - 1.2 * u, INK["cap_green"]
+    )
 
 
-def draw_glasses(canvas, body, stage):
-    """Round spectacles. Drawn at rest, so the eyes move behind the lenses."""
+def draw_ballcap(canvas, body):
+    """A baseball cap: crown plus a brim out to one side."""
     u = body.unit
-    radius = eye_radius(body, stage) + 1.1 * u
-    ring = INK["glass"]
+    half = body.rx * 0.66
+    base = body.cy - body.ry + 1.9 * u
 
-    for cx, cy in _eye_centres(body, stage):
-        for y in range(int(cy - radius - 1), int(cy + radius + 2)):
-            for x in range(int(cx - radius - 1), int(cx + radius + 2)):
-                d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
-                if radius - 1.05 * u <= d <= radius:
-                    canvas.put(x, y, ring)
-
-    # The bridge between the lenses.
-    (lx, ly), (rx_, _) = _eye_centres(body, stage)
-    canvas.rect(lx + radius - u, ly - 0.3 * u, rx_ - radius + u, ly + 0.7 * u, ring)
+    _dome(canvas, body, base, 4.2 * u, half, lambda _x: INK["ball_cap"])
+    # A long brim jutting right: that overhang is the whole silhouette of a
+    # baseball cap, and without it the crown just reads as a bowl.
+    canvas.rect(
+        body.cx - half * 0.1, base, body.cx + half + 4.2 * u, base + 1.6 * u, INK["ball_brim"]
+    )
+    # Button on top.
+    canvas.rect(
+        body.cx - 0.6 * u, base - 4.7 * u, body.cx + 0.6 * u, base - 3.8 * u, INK["ball_brim"]
+    )
 
 
 def draw_cap(canvas, body):
@@ -525,16 +552,16 @@ def render_pose(pose, stage, size=GRID):
             canvas, body, stage,
             pose.get("eyes", "open"), pose.get("gaze", 0.0), pose.get("gaze_y", 0.0),
         )
-        if stage.dummy:
-            draw_dummy(canvas, body)
-        else:
-            draw_mouth(canvas, body, pose.get("mouth", "smile"))
-        if stage.glasses:
-            draw_glasses(canvas, body, stage)
+        draw_mouth(canvas, body, pose.get("mouth", "smile"))
         if pose.get("blush", True):
             draw_blush(canvas, body, stage)
 
-    if stage.cap and not pose.get("hide_scarf"):
+    # Hats last, over everything.
+    if stage.beanie:
+        draw_beanie(canvas, body)
+    if stage.ballcap:
+        draw_ballcap(canvas, body)
+    if stage.mortarboard:
         draw_cap(canvas, body)
 
     if pose.get("book"):
