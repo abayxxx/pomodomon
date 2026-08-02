@@ -1,3 +1,12 @@
+/* Pixel display face for headings, numbers and buttons; body text stays in the
+   system sans. The file isn't committed — see assets/fonts/README.md. Until
+   it's added this falls back to the system monospace and nothing breaks. */
+@font-face {
+  font-family: "Pixel";
+  src: url("../../assets/fonts/pixel.woff2") format("woff2");
+  font-display: swap;
+}
+
 /* Warm pastel, soft edges — the pet's world, not a dashboard (DESIGN.md sec.3). */
 
 :root {
@@ -12,6 +21,8 @@
   --edge: #3a4a5c;
   --shadow: #d9cebd;
   --grid: rgb(58 74 92 / 5%);
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Pixel", ui-monospace, "Courier New", monospace;
 }
 
 * {
@@ -33,7 +44,7 @@ body {
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 8px 8px;
   color: var(--ink);
-  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 14px/1.45 var(--sans);
 }
 
 .card {
@@ -131,16 +142,20 @@ section {
 }
 
 .phase {
-  font-size: 12px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-size: 10px;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
 
 .clock {
-  font-size: 44px;
-  font-weight: 600;
+  font-family: var(--display);
+  /* Pixel faces carry their own weight and spacing, so the clock reads big at
+     a smaller size than a sans would need. */
+  font-size: 34px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
 }
@@ -152,14 +167,14 @@ section {
 
 .choices button {
   flex: 1;
-  padding: 7px 0;
+  font-family: var(--display);
+  padding: 8px 0;
   border: 2px solid var(--edge);
   border-radius: 0;
   background: #fff;
   color: var(--ink-soft);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 400;
   cursor: pointer;
 }
 
@@ -183,9 +198,10 @@ section {
 .secondary {
   border: 2px solid var(--edge);
   box-shadow: 3px 3px 0 var(--edge);
+  font-family: var(--display);
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  font-size: 13px;
+  font-size: 11px;
   transition: transform 0.06s steps(1), box-shadow 0.06s steps(1);
 }
 

@@ -1,3 +1,12 @@
+/* Pixel display face for headings, numbers and buttons; body text stays in the
+   system sans. The file isn't committed — see assets/fonts/README.md. Until
+   it's added this falls back to the system monospace and nothing breaks. */
+@font-face {
+  font-family: "Pixel";
+  src: url("../../assets/fonts/pixel.woff2") format("woff2");
+  font-display: swap;
+}
+
 /* Full-page take-over. Same palette as the popup so it reads as the same
    creature, but calm and roomy rather than dense — this page should feel like
    a gentle "not yet", not an error screen (DESIGN.md sec.9). */
@@ -10,6 +19,8 @@
   --blue: #5b8dd6;
   --edge: #3a4a5c;
   --grid: rgb(58 74 92 / 5%);
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Pixel", ui-monospace, "Courier New", monospace;
 }
 
 * {
@@ -34,7 +45,7 @@ body {
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 8px 8px;
   color: var(--ink);
-  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 16px/1.5 var(--sans);
 }
 
 .card {
@@ -62,9 +73,11 @@ body {
 }
 
 h1 {
-  font-size: 30px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
 }
 
 .sub {
@@ -73,8 +86,9 @@ h1 {
 }
 
 #remaining {
+  font-family: var(--display);
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink);
 }
 
@@ -101,8 +115,9 @@ section {
   background: var(--mint-deep);
   box-shadow: 4px 4px 0 var(--edge);
   color: #fff;
-  font-weight: 700;
-  font-size: 15px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 12px;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   text-decoration: none;

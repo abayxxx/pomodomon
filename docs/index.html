@@ -20,6 +20,21 @@
     <meta property="og:type" content="website" />
 
     <style>
+      /* Pixel display face for headings and buttons. The file isn't committed —
+         see fonts/README.md. Until it's added, everything falls back to the
+         system sans and nothing looks broken. Self-hosted rather than fetched
+         from a font service, which would contradict the privacy policy below. */
+      @font-face {
+        font-family: "Pixel";
+        src: url("fonts/pixel.woff2") format("woff2");
+        font-display: swap;
+      }
+
+      :root {
+        --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+        --display: "Pixel", ui-monospace, "Courier New", monospace;
+      }
+
       :root {
         --bg: #fdf8f1;
         --surface: #fffdf9;
@@ -51,7 +66,7 @@
           linear-gradient(90deg, var(--grid) 1px, transparent 1px);
         background-size: 8px 8px;
         color: var(--ink);
-        font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+        font: 16px/1.6 var(--sans);
         -webkit-font-smoothing: antialiased;
       }
 
@@ -100,9 +115,13 @@
       }
 
       h1 {
-        font-size: clamp(38px, 8vw, 56px);
-        font-weight: 700;
-        letter-spacing: -0.03em;
+        font-family: var(--display);
+        /* Pixel faces have no optical sizing and carry their own spacing, so
+           they need to be smaller and looser than a sans at the same role. */
+        font-size: clamp(26px, 6vw, 40px);
+        font-weight: 400;
+        letter-spacing: 0.01em;
+        line-height: 1.15;
       }
 
       .tagline {
@@ -128,11 +147,12 @@
         background: var(--mint);
         box-shadow: 4px 4px 0 var(--edge);
         color: #fff;
-        font-weight: 700;
+        font-family: var(--display);
+        font-weight: 400;
         letter-spacing: 0.02em;
         text-decoration: none;
         text-transform: uppercase;
-        font-size: 14px;
+        font-size: 12px;
         transition: transform 0.06s steps(1), box-shadow 0.06s steps(1);
       }
 
@@ -172,18 +192,21 @@
       }
 
       h2 {
-        font-size: 13px;
-        font-weight: 700;
-        letter-spacing: 0.1em;
+        font-family: var(--display);
+        font-size: 11px;
+        font-weight: 400;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--ink-soft);
       }
 
       h3 {
-        margin-top: 6px;
-        font-size: clamp(22px, 4.5vw, 27px);
-        font-weight: 650;
-        letter-spacing: -0.015em;
+        margin-top: 10px;
+        font-family: var(--display);
+        font-size: clamp(15px, 3vw, 19px);
+        font-weight: 400;
+        letter-spacing: 0.01em;
+        line-height: 1.4;
       }
 
       p + p, h3 + p { margin-top: 14px; }
@@ -223,8 +246,10 @@
       }
 
       .card h4 {
-        font-size: 16px;
-        font-weight: 650;
+        font-family: var(--display);
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.5;
       }
 
       .card p {
@@ -281,8 +306,10 @@
 
       .stage b {
         display: block;
-        margin-top: 8px;
-        font-size: 15px;
+        margin-top: 10px;
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 11px;
       }
 
       .stage span {

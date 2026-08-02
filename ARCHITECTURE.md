@@ -395,6 +395,17 @@ system the landing page and the extension looked like two different products —
 and the extension has no dark mode to match. A landing page should look like
 the thing it advertises.
 
+**Type is split in two.** Headings, buttons and numbers use `--display`, a
+pixel face; paragraphs use `--sans`. Body text in a pixel font is slow to read,
+and the popup is 260px wide with a countdown you check at a glance — so the
+display face carries the character and prose stays comfortable.
+
+The font file is **not committed**: `fonts/README.md` explains how to add one.
+Until it is, `--display` falls back to the system monospace, which already
+reads closer to the chrome than a sans does, and nothing looks broken. It's
+self-hosted rather than loaded from a font service, because a third-party
+request would contradict the privacy policy served on the landing page.
+
 The same treatment is applied across the extension's own surfaces (popup, block
 page, stats page) from the same tokens: `--edge`, `--shadow`, `--grid`. They're
 duplicated per stylesheet rather than shared, because each page loads its own

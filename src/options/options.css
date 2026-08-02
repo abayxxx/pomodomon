@@ -1,3 +1,12 @@
+/* Pixel display face for headings, numbers and buttons; body text stays in the
+   system sans. The file isn't committed — see assets/fonts/README.md. Until
+   it's added this falls back to the system monospace and nothing breaks. */
+@font-face {
+  font-family: "Pixel";
+  src: url("../../assets/fonts/pixel.woff2") format("woff2");
+  font-display: swap;
+}
+
 /* Stats page. Same warm palette as the rest of the extension — this is the pet's
    scrapbook, not an analytics dashboard. */
 
@@ -45,7 +54,7 @@ body {
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 8px 8px;
   color: var(--ink);
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 15px/1.5 var(--sans);
 }
 
 .page {
@@ -88,9 +97,11 @@ body {
 }
 
 h1 {
-  font-size: 28px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
@@ -116,8 +127,9 @@ h1 {
 }
 
 h2 {
-  font-size: 15px;
-  font-weight: 650;
+  font-family: var(--display);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .sub,
@@ -143,10 +155,10 @@ h2 {
 }
 
 .tile-value {
-  font-size: 26px;
-  font-weight: 650;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
 }
 
 .tile-label {
@@ -182,9 +194,9 @@ h2 {
   background: var(--bg);
   box-shadow: 3px 3px 0 var(--edge);
   color: var(--ink);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 650;
+  font-family: var(--display);
+  font-size: 10px;
+  font-weight: 400;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   cursor: pointer;
@@ -384,9 +396,9 @@ h2 {
   background: var(--mint-deep);
   box-shadow: 3px 3px 0 var(--edge);
   color: #fff;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
+  font-family: var(--display);
+  font-size: 11px;
+  font-weight: 400;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   cursor: pointer;
@@ -433,9 +445,9 @@ h2 {
   background: var(--bg);
   box-shadow: 3px 3px 0 var(--edge);
   color: var(--ink);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 650;
+  font-family: var(--display);
+  font-size: 10px;
+  font-weight: 400;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   cursor: pointer;
