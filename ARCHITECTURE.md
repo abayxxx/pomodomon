@@ -404,23 +404,14 @@ It only works with a retune, not a font swap: prose runs at 11–13px with
 line-height near 1.9, where a sans would sit at 15–16px and 1.5. Every glyph is
 a capital, so lines run long and sit tight without the extra leading.
 
-**One family, two font files.** `Pixel` is Pixelify Sans for letters and
-Silkscreen for digits and the colon, split by `unicode-range`. Neither face can
-do the whole job: Pixelify's `5` reads as an `S` and its `2` is ambiguous, which
-is unacceptable on a timer, while Silkscreen has no lowercase at all and turns
-prose into shouting. Splitting them means `"25 min"` gets clean digits and
-readable letters with no markup.
+The face is **Silkscreen** (OFL), self-hosted in `assets/fonts/` and
+`docs/fonts/` — two copies, because Pages serves `docs/` as the site root and
+can't reach `assets/`. Self-hosted rather than fetched from a font service,
+since a third-party request would contradict the privacy policy served on the
+landing page. It's the 3.5 KB Latin subset, and it renders lowercase as small
+capitals, so copy set in it reads as caps whatever case it's written in.
 
-**Declaration order is load-bearing.** When two `@font-face` rules share a
-family and their ranges overlap, the last declared wins — so the digits face is
-declared *second*, or Pixelify's unrestricted range silently takes the digits
-back. That failure is invisible: the text still renders, just in the wrong face.
-
-Both are OFL, self-hosted in `assets/fonts/` and `docs/fonts/` (two copies —
-Pages serves `docs/` as the site root and can't reach `assets/`), with a licence
-file each. Self-hosted rather than fetched from a font service, since a
-third-party request would contradict the privacy policy served on the landing
-page. `--display` falls back to the system monospace if a file goes missing.
+`--display` falls back to the system monospace if the file is ever missing.
 
 The same treatment is applied across the extension's own surfaces (popup, block
 page, stats page) from the same tokens: `--edge`, `--shadow`, `--grid`. They're

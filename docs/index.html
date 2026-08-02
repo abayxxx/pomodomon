@@ -24,23 +24,9 @@
          see fonts/README.md. Until it's added, everything falls back to the
          system sans and nothing looks broken. Self-hosted rather than fetched
          from a font service, which would contradict the privacy policy below. */
-      /* One family, two files. Digits and the colon come from Silkscreen;
-         everything else from Pixelify Sans. Pixelify's 5 reads as an S and its
-         2 is ambiguous, while Silkscreen has no lowercase and makes prose
-         shout. unicode-range lets each do only what it is good at. */
-
       @font-face {
         font-family: "Pixel";
         src: url("fonts/pixel.woff2") format("woff2");
-        font-display: swap;
-      }
-
-      /* Declared second on purpose: with overlapping ranges on one family,
-         the last rule wins, so this takes the digits back. */
-      @font-face {
-        font-family: "Pixel";
-        src: url("fonts/numeric.woff2") format("woff2");
-        unicode-range: U+0030-0039, U+003A;
         font-display: swap;
       }
 
@@ -79,9 +65,9 @@
           linear-gradient(90deg, var(--grid) 1px, transparent 1px);
         background-size: 8px 8px;
         color: var(--ink);
-        /* Pixelify has true lowercase, so prose sits at a normal size and
-           normal leading — unlike an all-caps pixel face. */
-        font: 15px/1.65 var(--display);
+        /* Silkscreen needs smaller type and far looser leading than a sans:
+           every glyph is a capital, so lines run long and sit tight. */
+        font: 13px/1.95 var(--display);
         -webkit-font-smoothing: antialiased;
       }
 
@@ -133,8 +119,8 @@
         font-family: var(--display);
         /* Pixel faces have no optical sizing and carry their own spacing, so
            they need to be smaller and looser than a sans at the same role. */
-        font-size: clamp(34px, 7vw, 50px);
-        font-weight: 700;
+        font-size: clamp(26px, 6vw, 40px);
+        font-weight: 400;
         letter-spacing: 0.01em;
         line-height: 1.15;
       }
@@ -143,8 +129,8 @@
         max-width: 34ch;
         margin: 14px auto 0;
         color: var(--ink-soft);
-        font-size: clamp(15px, 3vw, 18px);
-        line-height: 1.65;
+        font-size: clamp(12px, 2.6vw, 14px);
+        line-height: 1.9;
       }
 
       .cta {
@@ -164,11 +150,11 @@
         box-shadow: 4px 4px 0 var(--edge);
         color: #fff;
         font-family: var(--display);
-        font-weight: 700;
+        font-weight: 400;
         letter-spacing: 0.02em;
         text-decoration: none;
         text-transform: uppercase;
-        font-size: 14px;
+        font-size: 12px;
         transition: transform 0.06s steps(1), box-shadow 0.06s steps(1);
       }
 
@@ -191,8 +177,8 @@
       .note {
         margin-top: 16px;
         color: var(--ink-soft);
-        font-size: 13px;
-        line-height: 1.7;
+        font-size: 11px;
+        line-height: 1.9;
       }
 
       /* --- sections -------------------------------------------------------- */
@@ -210,8 +196,8 @@
 
       h2 {
         font-family: var(--display);
-        font-size: 12px;
-        font-weight: 700;
+        font-size: 11px;
+        font-weight: 400;
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--ink-soft);
@@ -220,8 +206,8 @@
       h3 {
         margin-top: 10px;
         font-family: var(--display);
-        font-size: clamp(20px, 4vw, 25px);
-        font-weight: 700;
+        font-size: clamp(15px, 3vw, 19px);
+        font-weight: 400;
         letter-spacing: 0.01em;
         line-height: 1.4;
       }
@@ -244,7 +230,7 @@
       figcaption {
         margin-top: 14px;
         color: var(--ink-soft);
-        font-size: 13px;
+        font-size: 11px;
       }
 
       .grid {
@@ -264,16 +250,16 @@
 
       .card h4 {
         font-family: var(--display);
-        font-size: 16px;
-        font-weight: 700;
+        font-size: 12px;
+        font-weight: 400;
         line-height: 1.5;
       }
 
       .card p {
         margin-top: 8px;
         color: var(--ink-soft);
-        font-size: 14px;
-        line-height: 1.7;
+        font-size: 11px;
+        line-height: 1.95;
       }
 
       .stages {
@@ -326,23 +312,23 @@
         display: block;
         margin-top: 10px;
         font-family: var(--display);
-        font-weight: 700;
-        font-size: 14px;
+        font-weight: 400;
+        font-size: 11px;
       }
 
       .stage span {
         color: var(--ink-soft);
-        font-size: 13px;
+        font-size: 10px;
       }
 
       ol.steps {
         margin: 22px 0 0;
         padding-left: 24px;
         color: var(--ink-soft);
-        font-size: 14px;
+        font-size: 12px;
       }
 
-      ol.steps li { margin-bottom: 8px; }
+      ol.steps li { margin-bottom: 10px; }
 
       code {
         padding: 2px 6px;
@@ -359,8 +345,8 @@
       footer {
         padding: 34px 0 64px;
         color: var(--ink-soft);
-        font-size: 13px;
-        line-height: 1.8;
+        font-size: 11px;
+        line-height: 2;
         text-align: center;
       }
 

@@ -1,22 +1,9 @@
-/* One family, two files. Digits and the colon come from Silkscreen; every other
-   character from Pixelify Sans. Pixelify's 5 reads as an S and its 2 is
-   ambiguous — unacceptable in a timer — while Silkscreen has no lowercase and
-   makes prose shout. unicode-range lets each face do only what it is good at,
-   so "25 min" gets clean digits and readable letters without any markup. */
-
+/* Pixel display face for headings, numbers and buttons; body text stays in the
+   system sans. The file isn't committed — see assets/fonts/README.md. Until
+   it's added this falls back to the system monospace and nothing breaks. */
 @font-face {
   font-family: "Pixel";
   src: url("../../assets/fonts/pixel.woff2") format("woff2");
-  font-display: swap;
-}
-
-/* Order matters: when two @font-face rules share a family and their ranges
-   overlap, the last one declared wins. The digits face is therefore declared
-   second, so it takes the digits back from Pixelify's full range. */
-@font-face {
-  font-family: "Pixel";
-  src: url("../../assets/fonts/numeric.woff2") format("woff2");
-  unicode-range: U+0030-0039, U+003A;
   font-display: swap;
 }
 
@@ -56,7 +43,8 @@ body {
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 8px 8px;
   color: var(--ink);
-    font: 13px/1.6 var(--display);
+  /* Small and loose: every Silkscreen glyph is a capital, and this is 260px wide. */
+  font: 11px/1.85 var(--display);
 }
 
 .card {
@@ -99,8 +87,8 @@ section {
 
 .naming-label {
   color: var(--ink-soft);
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 10px;
+  line-height: 1.9;
 }
 
 .naming input {
@@ -130,8 +118,8 @@ section {
 }
 
 .profile {
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 10px;
+  line-height: 1.9;
   color: var(--ink-soft);
 }
 
@@ -140,7 +128,7 @@ section {
   background: none;
   color: var(--ink-soft);
   font: inherit;
-  font-size: 12px;
+  font-size: 10px;
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
@@ -157,8 +145,8 @@ section {
 
 .phase {
   font-family: var(--display);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -168,8 +156,8 @@ section {
   font-family: var(--display);
   /* Pixel faces carry their own weight and spacing, so the clock reads big at
      a smaller size than a sans would need. */
-  font-size: 40px;
-  font-weight: 700;
+  font-size: 34px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
 }
@@ -187,8 +175,8 @@ section {
   border-radius: 0;
   background: #fff;
   color: var(--ink-soft);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 400;
   cursor: pointer;
 }
 
@@ -215,8 +203,7 @@ section {
   font-family: var(--display);
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 11px;
   transition: transform 0.06s steps(1), box-shadow 0.06s steps(1);
 }
 
