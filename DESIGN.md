@@ -103,6 +103,9 @@ environment filling in — not just "a bigger sprite."
   blocking active), not clicks. This keeps growth *earned* and meaningful.
 - **3 growth stages for the MVP** (baby → mid → grown), each a new sprite sheet
   with its own idle animations.
+- **Built:** stages are told apart by **props**, not size — a dummy, then round
+  glasses (as §3 suggested), then a mortarboard and scarf. At 64px you only ever
+  see one stage at a time, so size alone reads as nothing.
 - Hitting a stage is a **little event** — screen celebration, the pet transforms.
   The "my buddy leveled up because I studied" moment is the hook.
 - **Protect the magic — keep it un-cheeseable:** count only real focus, and use

@@ -85,6 +85,9 @@ INK = {
     "accent": oklch(0.850, 0.150, 85),
     "accent_sh": oklch(0.700, 0.140, 68),
     "mark": oklch(0.450, 0.060, 250),
+    "dummy": oklch(0.900, 0.075, 30),
+    "dummy_ring": oklch(0.700, 0.150, 28),
+    "glass": oklch(0.380, 0.045, 250),
     # Soft contact shadow on the ground.
     "shadow": oklch(0.780, 0.090, 150, alpha=90),
 }
@@ -108,17 +111,22 @@ class Stage:
     proportionally larger eyes. The scarf is the one added prop.
     """
 
-    def __init__(self, name, scale, eye_scale, scarf=False):
+    def __init__(self, name, scale, eye_scale, **props):
         self.name = name
         self.scale = scale
         self.eye_scale = eye_scale
-        self.scarf = scarf
+        # Props do most of the work of telling the stages apart. Size alone is
+        # too subtle at 64px, especially when you only ever see one at a time.
+        self.dummy = props.get("dummy", False)
+        self.glasses = props.get("glasses", False)
+        self.scarf = props.get("scarf", False)
+        self.cap = props.get("cap", False)
 
 
 STAGES = [
-    Stage("baby", 0.76, 1.12),
-    Stage("mid", 0.89, 1.0),
-    Stage("grown", 1.0, 0.92, scarf=True),
+    Stage("baby", 0.76, 1.12, dummy=True),
+    Stage("mid", 0.89, 1.0, glasses=True),
+    Stage("grown", 1.0, 0.92, scarf=True, cap=True),
 ]
 
 
@@ -353,9 +361,70 @@ def draw_blush(canvas, body, stage):
                     canvas.put(cx + dx, cy + dy, INK["blush"])
 
 
+def draw_dummy(canvas, body):
+    """A baby's dummy, worn where the mouth would be."""
+    u = body.unit
+    mx = body.cx
+    my = body.cy + body.ry * 0.30
+    # Compact on purpose: the baby is small, and there are barely two pixels
+    # between its eyes and the ground line. A shield with a stubby handle
+    # reads at this size; a full hanging ring just dangles off the chin.
+    ink = RAMP["outline"]
+    # Outlined, or the pale shield melts into the body's light tone and all you
+    # read is the coral handle — which looks like a tongue sticking out.
+    shield = body.rx * 0.39
+    handle = body.rx * 0.17
+
+    canvas.rect(mx - shield, my - 1.5 * u, mx + shield, my + 1.1 * u, ink)
+    canvas.rect(mx - shield + 0.6 * u, my - 1.1 * u, mx + shield - 0.6 * u, my + 0.7 * u, INK["dummy"])
+    canvas.rect(mx - shield + 0.6 * u, my + 0.2 * u, mx + shield - 0.6 * u, my + 0.7 * u, INK["dummy_ring"])
+    # Stubby handle.
+    canvas.rect(mx - handle, my + 1.1 * u, mx + handle, my + 2.5 * u, ink)
+    canvas.rect(mx - handle + 0.5 * u, my + 1.1 * u, mx + handle - 0.5 * u, my + 2.1 * u, INK["dummy_ring"])
+
+
+def draw_glasses(canvas, body, stage):
+    """Round spectacles. Drawn at rest, so the eyes move behind the lenses."""
+    u = body.unit
+    radius = eye_radius(body, stage) + 1.1 * u
+    ring = INK["glass"]
+
+    for cx, cy in _eye_centres(body, stage):
+        for y in range(int(cy - radius - 1), int(cy + radius + 2)):
+            for x in range(int(cx - radius - 1), int(cx + radius + 2)):
+                d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+                if radius - 1.05 * u <= d <= radius:
+                    canvas.put(x, y, ring)
+
+    # The bridge between the lenses.
+    (lx, ly), (rx_, _) = _eye_centres(body, stage)
+    canvas.rect(lx + radius - u, ly - 0.3 * u, rx_ - radius + u, ly + 0.7 * u, ring)
+
+
+def draw_cap(canvas, body):
+    """A mortarboard — the clearest possible "this one graduated"."""
+    u = body.unit
+    top = body.cy - body.ry
+    ink = RAMP["outline"]
+
+    # Widths follow the body, so the cap turns with it on a spin instead of
+    # hovering at full width over a sliver.
+    crown = body.rx * 0.30
+    board = body.rx * 0.56
+
+    canvas.rect(body.cx - crown, top - 1.6 * u, body.cx + crown, top + 1.2 * u, ink)
+    canvas.rect(body.cx - board, top - 3 * u, body.cx + board, top - 1.6 * u, ink)
+    # Tassel, hanging off the right corner.
+    canvas.rect(body.cx + board - u, top - 1.6 * u, body.cx + board, top + 1.4 * u, INK["accent"])
+    canvas.rect(
+        body.cx + board - 1.5 * u, top + 1.4 * u,
+        body.cx + board + 0.5 * u, top + 2.6 * u, INK["accent_sh"],
+    )
+
+
 def draw_scarf(canvas, body):
     """A band following the body, so it reads as worn rather than pasted on."""
-    y0 = body.cy + body.ry * 0.66
+    y0 = body.cy + body.ry * 0.42
     thickness = max(2, round(3 * body.unit))
     for y in range(int(y0), int(y0 + thickness)):
         for x in range(canvas.size):
@@ -456,9 +525,17 @@ def render_pose(pose, stage, size=GRID):
             canvas, body, stage,
             pose.get("eyes", "open"), pose.get("gaze", 0.0), pose.get("gaze_y", 0.0),
         )
-        draw_mouth(canvas, body, pose.get("mouth", "smile"))
+        if stage.dummy:
+            draw_dummy(canvas, body)
+        else:
+            draw_mouth(canvas, body, pose.get("mouth", "smile"))
+        if stage.glasses:
+            draw_glasses(canvas, body, stage)
         if pose.get("blush", True):
             draw_blush(canvas, body, stage)
+
+    if stage.cap and not pose.get("hide_scarf"):
+        draw_cap(canvas, body)
 
     if pose.get("book"):
         draw_book(canvas, body, pose.get("marks", 0))

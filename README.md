@@ -7,10 +7,10 @@ work alongside you. Distracting sites are gated while the timer runs. Every
 minute you actually focus is banked — and your buddy grows on it.
 
 <p align="center">
-  <img src="docs/stages.png" width="416" alt="The pet at its three growth stages: small, filled out, and grown with a scarf">
+  <img src="docs/stages.png" width="416" alt="The pet at its three growth stages: a baby with a dummy, a student in round glasses, and a grown scholar in a mortarboard and scarf">
 </p>
 
-<p align="center"><em>Baby → student → scholar. Roughly 5 and 20 hours of real focus apart.</em></p>
+<p align="center"><em>Baby with a dummy → student in glasses → scholar in cap and scarf.<br>Roughly 5 and 20 hours of real focus apart.</em></p>
 
 ---
 
@@ -31,13 +31,14 @@ heatmap full of studied days: visible proof that *you* grew too.
 
 ## What it does
 
-- **⏱ Pomodoro timer** — 1 / 15 / 25 / 50 minute sessions, work and break, with
+- **⏱ Pomodoro timer** — 15 / 25 / 50 minute sessions, work and break, with
   a countdown on the toolbar badge. Runs in the background; closing the popup
   changes nothing.
 - **🚫 Site blocking** — distracting sites are gated during focus and land on
   your pet's own "not now" page. Breaks are never blocked. The list is yours to
   edit.
-- **🐣 A pet that grows** — three stages, earned only with real focus time.
+- **🐣 A pet that grows** — three stages, each visibly its own creature, earned
+  only with real focus time.
 - **🔥 Daily streaks** — study each day to keep it going. Skip one and your pet
   gets a bit lonely.
 - **📊 A year of your focus** — contributions-style heatmap, totals, and a
