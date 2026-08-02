@@ -400,11 +400,14 @@ pixel face; paragraphs use `--sans`. Body text in a pixel font is slow to read,
 and the popup is 260px wide with a countdown you check at a glance — so the
 display face carries the character and prose stays comfortable.
 
-The font file is **not committed**: `fonts/README.md` explains how to add one.
-Until it is, `--display` falls back to the system monospace, which already
-reads closer to the chrome than a sans does, and nothing looks broken. It's
-self-hosted rather than loaded from a font service, because a third-party
-request would contradict the privacy policy served on the landing page.
+The face is **Silkscreen** (OFL), self-hosted in `assets/fonts/` and
+`docs/fonts/` — two copies, because Pages serves `docs/` as the site root and
+can't reach `assets/`. Self-hosted rather than fetched from a font service,
+since a third-party request would contradict the privacy policy served on the
+landing page. It's the 3.5 KB Latin subset, and it renders lowercase as small
+capitals, so copy set in it reads as caps whatever case it's written in.
+
+`--display` falls back to the system monospace if the file is ever missing.
 
 The same treatment is applied across the extension's own surfaces (popup, block
 page, stats page) from the same tokens: `--edge`, `--shadow`, `--grid`. They're

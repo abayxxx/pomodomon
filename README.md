@@ -125,16 +125,6 @@ Prefer hand-drawn art? Drop in a sheet matching the layout in
 
 ---
 
-## A note on the pixel font
-
-Headings and buttons are set in a pixel face; body text stays in the system
-sans. The font file isn't in the repo — drop a `.woff2` into `assets/fonts/`
-and `docs/fonts/` and it takes effect. See
-[assets/fonts/README.md](assets/fonts/README.md); until then it falls back to
-the system monospace.
-
----
-
 ## Landing page
 
 `docs/` is a GitHub Pages site — enable it under **Settings → Pages → Deploy

@@ -33,6 +33,9 @@
   --heat-2: #7fd3b0;
   --heat-3: #4fae8b;
   --heat-4: #2f7f63;
+
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Pixel", ui-monospace, "Courier New", monospace;
 }
 
 * {
