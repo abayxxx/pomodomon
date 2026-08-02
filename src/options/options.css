@@ -10,6 +10,12 @@
   --mint-deep: #3f9e7c;
   --blue: #5b8dd6;
 
+  /* Pixel chrome, matching the landing page: hard borders and shadows with no
+     blur. Blur is the one thing that stops a surface reading as pixel art. */
+  --edge: #3a4a5c;
+  --shadow: #d9cebd;
+  --grid: rgb(58 74 92 / 5%);
+
   /* Sequential ramp for the heatmap: one hue, light to dark, monotone in OKLCH
      lightness (0.890 / 0.803 / 0.684 / 0.539). --heat-0 is "no focus" — a warm
      neutral, deliberately off-hue so an empty day never reads as a small one. */
@@ -33,6 +39,11 @@
 
 body {
   background: var(--bg);
+  /* The 8px graph paper the art is drawn on. */
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 8px 8px;
   color: var(--ink);
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -91,8 +102,8 @@ h1 {
 .rename input {
   width: 190px;
   padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
+  border: 2px solid var(--edge);
+  border-radius: 0;
   background: var(--bg);
   color: var(--ink);
   font: inherit;
@@ -125,9 +136,10 @@ h2 {
 
 .tile {
   padding: 16px 18px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border: 3px solid var(--edge);
+  border-radius: 0;
   background: var(--surface);
+  box-shadow: 5px 5px 0 var(--shadow);
 }
 
 .tile-value {
@@ -150,9 +162,10 @@ h2 {
   flex-direction: column;
   gap: 14px;
   padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  border: 3px solid var(--edge);
+  border-radius: 0;
   background: var(--surface);
+  box-shadow: 5px 5px 0 var(--shadow);
 }
 
 .panel-head {
@@ -164,22 +177,33 @@ h2 {
 
 .toggle {
   padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
+  border: 2px solid var(--edge);
+  border-radius: 0;
   background: var(--bg);
-  color: var(--ink-soft);
+  box-shadow: 3px 3px 0 var(--edge);
+  color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   cursor: pointer;
+  transition: transform 0.06s steps(1), box-shadow 0.06s steps(1);
 }
 
 .toggle[aria-pressed="true"] {
-  border-color: var(--mint-deep);
-  color: var(--ink);
+  background: var(--mint-deep);
+  color: #fff;
 }
 
 .toggle:hover {
-  color: var(--ink);
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--edge);
+}
+
+.toggle:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--edge);
 }
 
 /* --- heatmap -------------------------------------------------------------- */
@@ -216,7 +240,7 @@ h2 {
 .cell {
   width: 13px;
   height: 13px;
-  border-radius: 3px;
+  border-radius: 0;
   background: var(--heat-0);
   /* A hairline ring so an empty cell is legible as a cell, not a gap. */
   box-shadow: inset 0 0 0 1px rgb(58 74 92 / 6%);
@@ -304,9 +328,9 @@ h2 {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 6px 5px 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  padding: 4px 5px 4px 10px;
+  border: 2px solid var(--edge);
+  border-radius: 0;
   background: var(--bg);
   font-size: 14px;
 }
@@ -318,7 +342,7 @@ h2 {
   height: 19px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 0;
   background: transparent;
   color: var(--ink-soft);
   font: 600 13px/1 system-ui, sans-serif;
@@ -340,8 +364,8 @@ h2 {
   min-width: 0;
   max-width: 280px;
   padding: 8px 11px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 2px solid var(--edge);
+  border-radius: 0;
   background: var(--bg);
   color: var(--ink);
   font: inherit;
@@ -354,19 +378,29 @@ h2 {
 }
 
 .secondary {
-  padding: 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--ink);
+  padding: 8px 16px;
+  border: 2px solid var(--edge);
+  border-radius: 0;
+  background: var(--mint-deep);
+  box-shadow: 3px 3px 0 var(--edge);
+  color: #fff;
   font: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   cursor: pointer;
+  transition: transform 0.06s steps(1), box-shadow 0.06s steps(1);
 }
 
 .secondary:hover {
-  border-color: var(--mint-deep);
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--edge);
+}
+
+.secondary:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--edge);
 }
 
 .error {

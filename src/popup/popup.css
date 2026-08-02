@@ -8,6 +8,10 @@
   --mint-deep: #3f9e7c;
   --blue: #5b8dd6;
   --line: #ece3d8;
+  /* Pixel chrome, matching the stats and landing pages. */
+  --edge: #3a4a5c;
+  --shadow: #d9cebd;
+  --grid: rgb(58 74 92 / 5%);
 }
 
 * {
@@ -24,6 +28,10 @@
 body {
   width: 260px;
   background: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 8px 8px;
   color: var(--ink);
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -74,8 +82,8 @@ section {
 .naming input {
   width: 100%;
   padding: 9px 11px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 2px solid var(--edge);
+  border-radius: 0;
   background: #fff;
   color: var(--ink);
   font: inherit;
@@ -94,7 +102,7 @@ section {
   gap: 6px;
   width: 100%;
   padding-top: 12px;
-  border-top: 1px solid var(--line);
+  border-top: 3px dashed var(--line);
 }
 
 .profile {
@@ -145,19 +153,19 @@ section {
 .choices button {
   flex: 1;
   padding: 7px 0;
-  border: 1px solid var(--line);
-  border-radius: 9px;
+  border: 2px solid var(--edge);
+  border-radius: 0;
   background: #fff;
   color: var(--ink-soft);
   font: inherit;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .choices button[aria-pressed="true"] {
-  border-color: var(--mint-deep);
   background: var(--mint);
   color: var(--ink);
-  font-weight: 600;
 }
 
 .primary,
@@ -165,22 +173,38 @@ section {
 .ghost {
   padding: 10px 0;
   border: 0;
-  border-radius: 11px;
+  border-radius: 0;
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
+}
+
+.primary,
+.secondary {
+  border: 2px solid var(--edge);
+  box-shadow: 3px 3px 0 var(--edge);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: 13px;
+  transition: transform 0.06s steps(1), box-shadow 0.06s steps(1);
+}
+
+.primary:hover,
+.secondary:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--edge);
+}
+
+.primary:active,
+.secondary:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--edge);
 }
 
 /* Naming is optional, so it must not compete with the main action. */
 .secondary {
-  border: 1px solid var(--line);
   background: #fff;
   color: var(--ink);
-  font-size: 14px;
-}
-
-.secondary:hover {
-  border-color: var(--mint-deep);
 }
 
 .primary {
@@ -192,10 +216,6 @@ section {
   background: transparent;
   color: var(--ink-soft);
   font-weight: 500;
-}
-
-.primary:hover {
-  filter: brightness(1.06);
 }
 
 .ghost:hover {

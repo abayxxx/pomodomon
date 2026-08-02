@@ -385,8 +385,14 @@ the sheet into `docs/` because Pages serves that folder as the site root and
 can't reach `assets/`.
 
 Styling is pixel-flavoured chrome over readable type — square corners, 3px
-borders, offset shadows with **no blur**, a faint 8px grid. Blur is the single
-thing that stops something reading as pixel art. Body text stays in the system
+borders, offset shadows with **no blur**, a faint 8px grid, and buttons that
+move onto their own shadow when pressed. Blur is the single thing that stops
+something reading as pixel art.
+
+The same treatment is applied across the extension's own surfaces (popup, block
+page, stats page) from the same tokens: `--edge`, `--shadow`, `--grid`. They're
+duplicated per stylesheet rather than shared, because each page loads its own
+CSS and there's no build step to hoist them. Body text stays in the system
 font: the extension's own UI isn't pixel-styled, and a landing page should look
 like the product it's advertising. That also avoids a webfont request, which
 would contradict the "no third-party services" claim in the privacy section on
