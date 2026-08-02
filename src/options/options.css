@@ -428,24 +428,41 @@ h2 {
 
 .choices button {
   padding: 6px 14px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
+  border: 2px solid var(--edge);
+  border-radius: 0;
   background: var(--bg);
-  color: var(--ink-soft);
+  box-shadow: 3px 3px 0 var(--edge);
+  color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   cursor: pointer;
+  transition: transform 0.06s steps(1), box-shadow 0.06s steps(1);
 }
 
+/* The selected size sits pressed in, so the state is legible without colour. */
 .choices button[aria-pressed="true"] {
-  border-color: var(--mint-deep);
-  background: #fff;
-  color: var(--ink);
-  font-weight: 600;
+  background: var(--mint-deep);
+  color: #fff;
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--edge);
 }
 
 .choices button:hover {
-  color: var(--ink);
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--edge);
+}
+
+.choices button[aria-pressed="true"]:hover {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--edge);
+}
+
+.choices button:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--edge);
 }
 
 /* --- journey -------------------------------------------------------------- */
@@ -469,7 +486,7 @@ h2 {
   flex: none;
   width: 9px;
   height: 9px;
-  border-radius: 50%;
+  border-radius: 0;
   background: var(--mint-deep);
 }
 
