@@ -371,3 +371,23 @@ sprite row would index off the end of the sheet.
 There is no committed harness yet — it lands with milestone 4's progression
 logic, most likely as a root `package.json` with `"type": "module"` plus
 `node --test`.
+
+
+## The landing page
+
+`docs/` is a GitHub Pages site, deployed by `.github/workflows/static.yml`. It
+uploads only `docs/`, not the repo root — otherwise the page would sit at
+`/pomodomon/docs/` and the site root would 404.
+
+The pets on it are **live sprites**, not screenshots: the same sheet, the same
+`steps()` walk, so the page can't drift from the art. `make_showcase.py` copies
+the sheet into `docs/` because Pages serves that folder as the site root and
+can't reach `assets/`.
+
+Styling is pixel-flavoured chrome over readable type — square corners, 3px
+borders, offset shadows with **no blur**, a faint 8px grid. Blur is the single
+thing that stops something reading as pixel art. Body text stays in the system
+font: the extension's own UI isn't pixel-styled, and a landing page should look
+like the product it's advertising. That also avoids a webfont request, which
+would contradict the "no third-party services" claim in the privacy section on
+the same page.

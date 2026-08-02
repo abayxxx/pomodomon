@@ -28,6 +28,11 @@
         --line: #ece3d8;
         --mint: #3f9e7c;
         --mint-deep: #2f7f63;
+        /* Pixel chrome: hard borders, and shadows with no blur at all. Blur is
+           the one thing that instantly stops reading as pixel art. */
+        --edge: #3a4a5c;
+        --shadow: #d9cebd;
+        --grid: rgb(58 74 92 / 5%);
       }
 
       @media (prefers-color-scheme: dark) {
@@ -39,6 +44,9 @@
           --line: #333a45;
           --mint: #7fd3b0;
           --mint-deep: #92e2c4;
+          --edge: #46505e;
+          --shadow: #0e1116;
+          --grid: rgb(255 255 255 / 4%);
         }
       }
 
@@ -49,6 +57,11 @@
 
       body {
         background: var(--bg);
+        /* A faint 8px grid — the graph paper pixel art is drawn on. */
+        background-image:
+          linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+        background-size: 8px 8px;
         color: var(--ink);
         font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
         -webkit-font-smoothing: antialiased;
@@ -120,22 +133,36 @@
       }
 
       .button {
+        display: inline-block;
         padding: 12px 22px;
-        border: 1px solid transparent;
-        border-radius: 12px;
+        border: 3px solid var(--edge);
+        border-radius: 0;
         background: var(--mint);
+        box-shadow: 4px 4px 0 var(--edge);
         color: #fff;
-        font-weight: 650;
+        font-weight: 700;
+        letter-spacing: 0.02em;
         text-decoration: none;
+        text-transform: uppercase;
+        font-size: 14px;
+        transition: transform 0.06s steps(1), box-shadow 0.06s steps(1);
       }
 
       .button.ghost {
-        border-color: var(--line);
         background: var(--surface);
         color: var(--ink);
       }
 
-      .button:hover { filter: brightness(1.07); }
+      /* Pressing it moves the button onto its own shadow — the oldest trick
+         for making a flat rectangle feel like a physical key. */
+      .button:hover {
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0 var(--edge);
+      }
+      .button:active {
+        transform: translate(4px, 4px);
+        box-shadow: 0 0 0 var(--edge);
+      }
 
       .note {
         margin-top: 14px;
@@ -146,7 +173,8 @@
       /* --- sections -------------------------------------------------------- */
       section {
         padding: 44px 0;
-        border-top: 1px solid var(--line);
+        /* A dashed rule reads as a dotted pixel divider rather than a hairline. */
+        border-top: 3px dashed var(--line);
       }
 
       h2 {
@@ -194,9 +222,10 @@
 
       .card {
         padding: 18px 20px;
-        border: 1px solid var(--line);
-        border-radius: 14px;
+        border: 3px solid var(--edge);
+        border-radius: 0;
         background: var(--surface);
+        box-shadow: 5px 5px 0 var(--shadow);
       }
 
       .card h4 {
@@ -277,9 +306,9 @@
 
       code {
         padding: 2px 6px;
-        border-radius: 6px;
+        border-radius: 0;
         background: var(--surface);
-        border: 1px solid var(--line);
+        border: 2px solid var(--edge);
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 0.9em;
         color: var(--ink);
@@ -289,7 +318,7 @@
 
       footer {
         padding: 40px 0 64px;
-        border-top: 1px solid var(--line);
+        border-top: 3px dashed var(--line);
         color: var(--ink-soft);
         font-size: 14px;
         text-align: center;
@@ -371,7 +400,7 @@
 
     <section>
       <div class="wrap">
-        <h2>What's in it</h2>
+        <h2 id="features">What's in it</h2>
         <h3>Everything you'd want, nothing you wouldn't</h3>
 
         <div class="grid">
