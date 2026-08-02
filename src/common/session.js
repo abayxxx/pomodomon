@@ -16,7 +16,7 @@ export const PHASE = {
 
 export const MINUTE_MS = 60_000;
 
-export const FOCUS_CHOICES_MINUTES = [1, 15, 25, 50];
+export const FOCUS_CHOICES_MINUTES = [15, 25, 50];
 export const DEFAULT_FOCUS_MINUTES = 25;
 export const SHORT_BREAK_MINUTES = 5;
 export const LONG_BREAK_MINUTES = 15;
@@ -88,7 +88,11 @@ export function breakMinutesFor(round) {
  */
 export function sanitiseSession(raw) {
   const source = raw && typeof raw === "object" ? raw : {};
-  const phase = toEnum(source.phase, [PHASE.IDLE, PHASE.FOCUS, PHASE.BREAK], PHASE.IDLE);
+  const phase = toEnum(
+    source.phase,
+    [PHASE.IDLE, PHASE.FOCUS, PHASE.BREAK],
+    PHASE.IDLE,
+  );
   const endsAt = toTimestamp(source.endsAt);
 
   // A running phase with no end time has no way to finish; treat it as idle
@@ -104,7 +108,10 @@ export function sanitiseSession(raw) {
           finishedAt: toTimestamp(outcome.finishedAt),
           bankedMinutes: toCount(outcome.bankedMinutes),
           grewTo: outcome.grewTo == null ? null : toCount(outcome.grewTo),
-          milestoneHours: outcome.milestoneHours == null ? null : toCount(outcome.milestoneHours),
+          milestoneHours:
+            outcome.milestoneHours == null
+              ? null
+              : toCount(outcome.milestoneHours),
         }
       : null;
 

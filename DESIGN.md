@@ -12,7 +12,8 @@ feel like you're growing *with* your buddy.
 > plan. Still open: per-day/week charts (§6), streak milestone rewards (§5),
 > and Firefox (§10).
 >
-> See `README.md` for how it's actually put together.
+> See `ARCHITECTURE.md` for how it's actually put together, and `README.md`
+> to install it.
 
 ---
 

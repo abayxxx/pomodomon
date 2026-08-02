@@ -13,18 +13,31 @@
 (async () => {
   // Only the top document gets a pet — otherwise every iframe grows one.
   if (window.top !== window) return;
-  if (document.getElementById('pomodomon-root')) return;
+  if (document.getElementById("pomodomon-root")) return;
 
   const url = (path) => chrome.runtime.getURL(path);
-  const { PHASE, SESSION_KEY, getSession } = await import(url('src/common/session.js'));
-  const { PROFILE_KEY, getProfile, isNeglected } = await import(url('src/common/progress.js'));
-  const { SETTINGS_KEY, clampPosition, getSettings, petScale, updateSettings } = await import(
-    url('src/common/settings.js')
+  const { PHASE, SESSION_KEY, getSession } = await import(
+    url("src/common/session.js")
   );
-  const { pickLine, pickReaction } = await import(url('src/common/personality.js'));
+  const { PROFILE_KEY, getProfile, isNeglected } = await import(
+    url("src/common/progress.js")
+  );
+  const { SETTINGS_KEY, clampPosition, getSettings, petScale, updateSettings } =
+    await import(url("src/common/settings.js"));
+  const { pickLine, pickReaction } = await import(
+    url("src/common/personality.js")
+  );
   // Sheet geometry is shared with the popup and block page — see sprite.js.
-  const { FRAME_PX, FRAMES, SHEET_W, SHEET_H, SPEED, keyframesName, rowFor, sheetUrl } =
-    await import(url('src/common/sprite.js'));
+  const {
+    FRAME_PX,
+    FRAMES,
+    SHEET_W,
+    SHEET_H,
+    SPEED,
+    keyframesName,
+    rowFor,
+    sheetUrl,
+  } = await import(url("src/common/sprite.js"));
 
   // How long the pet celebrates after a session ends before settling down.
   const CELEBRATE_MS = 6_000;
@@ -32,6 +45,8 @@
   const SAD_MS = 4_000;
   // How long a hover reaction and its speech bubble last.
   const REACT_MS = 3_200;
+  // Matches max-width in the bubble's CSS; used to decide when to tuck in.
+  const BUBBLE_MAX_PX = 150;
   // Movement past this many px is a drag, not a click.
   const DRAG_THRESHOLD = 4;
   // How long between the pet's own unprompted little actions.
@@ -77,7 +92,12 @@
 
     .bubble {
       position: absolute;
-      right: 0;
+      /* Centred over the pet by default. --bx carries the horizontal part of
+         the transform so the slide-in below can set the vertical part without
+         clobbering the centring. */
+      --bx: -50%;
+      left: 50%;
+      right: auto;
       /* Sits just above the pet's head, not the frame's top edge — the sprite
          is a dome on a ground line, so the frame's top ~28% is empty. */
       bottom: calc(var(--size) * 0.80);
@@ -91,19 +111,50 @@
       text-align: center;
       white-space: nowrap;
       opacity: 0;
-      transform: translateY(4px);
+      transform: translate(var(--bx), 4px);
       transition: opacity 0.2s ease, transform 0.2s ease;
       pointer-events: none;
     }
-    .bubble.is-visible { opacity: 1; transform: none; }
+    .bubble.is-visible { opacity: 1; transform: translate(var(--bx), 0); }
+    /* The tail — what makes this read as speech rather than a label. Tapered
+       and off-centre, the way a comic tail is drawn. */
+    .bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -7px;
+      left: var(--tail-left, 50%);
+      right: var(--tail-right, auto);
+      margin-left: var(--tail-nudge, -8px);
+      width: 17px;
+      height: 9px;
+      background: #fffdf9;
+      clip-path: polygon(0 0, 100% 0, 32% 100%);
+    }
+    /* Near a screen edge the bubble tucks in, but the tail keeps pointing at
+       the pet, which is still centred under its own frame. */
+    .bubble.align-left {
+      left: 0;
+      right: auto;
+      --bx: 0;
+      --tail-left: calc(var(--size) / 2);
+    }
+    .bubble.align-right {
+      left: auto;
+      right: 0;
+      --bx: 0;
+      --tail-left: auto;
+      --tail-right: calc(var(--size) / 2);
+      --tail-nudge: -9px;
+    }
 
     .hide {
       position: absolute;
       /* Anchored to the drawn silhouette rather than the frame box. Measured
          from the sheet: the pet occupies roughly x 12-86%, y 28-83% of its
-         frame, so a corner-anchored button floats away from it. */
-      top: calc(var(--size) * 0.19);
-      right: calc(var(--size) * 0.04);
+         frame, so a corner-anchored button floats away from it. Bottom right,
+         so it never crowds the speech bubble above. */
+      bottom: calc(var(--size) * 0.10);
+      right: calc(var(--size) * 0.02);
       width: clamp(18px, calc(var(--size) * 0.22), 24px);
       height: clamp(18px, calc(var(--size) * 0.22), 24px);
       padding: 0;
@@ -123,28 +174,28 @@
     .hide:hover { color: #3a4a5c; }
   `;
 
-  const host = document.createElement('div');
-  host.id = 'pomodomon-root';
-  const shadow = host.attachShadow({ mode: 'closed' });
+  const host = document.createElement("div");
+  host.id = "pomodomon-root";
+  const shadow = host.attachShadow({ mode: "closed" });
 
-  const style = document.createElement('style');
+  const style = document.createElement("style");
   style.textContent = styles;
 
-  const wrap = document.createElement('div');
-  wrap.className = 'wrap';
-  const sprite = document.createElement('div');
-  sprite.className = 'pet';
-  const bubble = document.createElement('div');
-  bubble.className = 'bubble';
+  const wrap = document.createElement("div");
+  wrap.className = "wrap";
+  const sprite = document.createElement("div");
+  sprite.className = "pet";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
   // Decoration around a visual pet; announcing it would interrupt whatever a
   // screen reader user is actually reading.
-  bubble.setAttribute('aria-hidden', 'true');
-  const hideButton = document.createElement('button');
-  hideButton.className = 'hide';
-  hideButton.type = 'button';
-  hideButton.title = 'Hide the pet on every page';
-  hideButton.setAttribute('aria-label', 'Hide the pet');
-  hideButton.textContent = '×';
+  bubble.setAttribute("aria-hidden", "true");
+  const hideButton = document.createElement("button");
+  hideButton.className = "hide";
+  hideButton.type = "button";
+  hideButton.title = "Hide the pet on every page";
+  hideButton.setAttribute("aria-label", "Hide the pet");
+  hideButton.textContent = "×";
 
   wrap.append(sprite, bubble, hideButton);
   shadow.append(style, wrap);
@@ -169,7 +220,10 @@
   let mounted = false;
 
   const focusing = () => session?.phase === PHASE.FOCUS;
-  const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
+  const viewport = () => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  });
   const scale = () => petScale(settings?.petSize);
   const sizePx = () => FRAME_PX * scale();
 
@@ -178,8 +232,11 @@
   function applyPosition() {
     const size = sizePx();
     const position =
-      clampPosition(settings?.petPosition ?? DEFAULT_POSITION, viewport(), size) ??
-      DEFAULT_POSITION;
+      clampPosition(
+        settings?.petPosition ?? DEFAULT_POSITION,
+        viewport(),
+        size,
+      ) ?? DEFAULT_POSITION;
     // Inline, and on the host rather than in the page's stylesheet, so no page
     // CSS can reposition or reveal it. The custom properties ride along here
     // because writing cssText would otherwise clear them.
@@ -218,23 +275,23 @@
     if (settings?.petHidden) return null;
     // Focus outranks a hover: mid-session the pet keeps studying no matter what
     // you do to it, and only the speech bubble answers.
-    if (session?.phase === PHASE.FOCUS) return drifted ? 'sad' : 'study';
+    if (session?.phase === PHASE.FOCUS) return drifted ? "sad" : "study";
     // Otherwise a hover reaction plays over the top of whatever else is on.
     if (reaction) return reaction;
-    if (!session) return 'idle';
-    if (session.phase === PHASE.BREAK) return 'idle';
+    if (!session) return "idle";
+    if (session.phase === PHASE.BREAK) return "idle";
 
     // Celebrate only in the moments right after finishing — the outcome sticks
     // around in storage until dismissed, and a pet that party-hops onto every
     // page you open an hour later is a bug, not a feature.
     const finishedAt = session.lastOutcome?.finishedAt ?? 0;
-    if (Date.now() - finishedAt < CELEBRATE_MS) return 'celebrate';
+    if (Date.now() - finishedAt < CELEBRATE_MS) return "celebrate";
 
     // Skipped a day: it dozes off where you can see it. Gentle guilt, and only
     // for someone who has studied before — never a greeting for a new user
     // (DESIGN.md sec.5: Tamagotchi, not a nag).
-    if (profile && isNeglected(profile)) return 'sleep';
-    return 'idle';
+    if (profile && isNeglected(profile)) return "sleep";
+    return "idle";
   }
 
   function render() {
@@ -249,9 +306,9 @@
     mount();
     sprite.style.backgroundPositionY = `-${rowFor(stage, state) * FRAME_PX * scale()}px`;
     sprite.style.animationDuration = SPEED[state];
-    sprite.classList.add('is-visible');
+    sprite.classList.add("is-visible");
 
-    if (state === 'celebrate') {
+    if (state === "celebrate") {
       const elapsed = Date.now() - (session.lastOutcome?.finishedAt ?? 0);
       celebrateTimer = setTimeout(render, Math.max(0, CELEBRATE_MS - elapsed));
     }
@@ -274,19 +331,37 @@
       focusing: studying,
       neglected: Boolean(profile && isNeglected(profile)),
     });
-    bubble.classList.add('is-visible');
+    positionBubble();
+    bubble.classList.add("is-visible");
     render();
 
     clearTimeout(reactTimer);
     reactTimer = setTimeout(() => {
       reacting = false;
       reaction = null;
-      bubble.classList.remove('is-visible');
+      bubble.classList.remove("is-visible");
       render();
     }, REACT_MS);
   }
 
-  sprite.addEventListener('pointerenter', react);
+  /**
+   * Centre the bubble over the pet, unless that would push it off-screen — the
+   * pet defaults to a corner and can be dragged to either edge.
+   */
+  function positionBubble() {
+    const rect = host.getBoundingClientRect();
+    const centre = rect.left + rect.width / 2;
+    const half = BUBBLE_MAX_PX / 2;
+
+    bubble.classList.remove("align-left", "align-right");
+    if (centre - half < 8) {
+      bubble.classList.add("align-left");
+    } else if (centre + half > window.innerWidth - 8) {
+      bubble.classList.add("align-right");
+    }
+  }
+
+  sprite.addEventListener("pointerenter", react);
 
   /**
    * Every so often the pet does something on its own — a stretch, a look
@@ -297,7 +372,7 @@
    * while it's dozing or celebrating, and never over a hover you started.
    */
   function ambient() {
-    if (!reacting && !dragging && stateFor() === 'idle') {
+    if (!reacting && !dragging && stateFor() === "idle") {
       reacting = true;
       reaction = pickReaction({ focusing: false }, lastReaction);
       lastReaction = reaction;
@@ -321,7 +396,7 @@
 
   // --- dragging --------------------------------------------------------------
 
-  sprite.addEventListener('pointerdown', (event) => {
+  sprite.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
     const rect = host.getBoundingClientRect();
     origin = {
@@ -334,7 +409,7 @@
     sprite.setPointerCapture(event.pointerId);
   });
 
-  sprite.addEventListener('pointermove', (event) => {
+  sprite.addEventListener("pointermove", (event) => {
     if (!origin) return;
     const dx = event.clientX - origin.x;
     const dy = event.clientY - origin.y;
@@ -343,7 +418,7 @@
     if (!origin.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
     origin.moved = true;
     dragging = true;
-    sprite.classList.add('is-dragging');
+    sprite.classList.add("is-dragging");
 
     // Offsets are measured from the bottom-right corner, so moving right or
     // down makes them smaller.
@@ -360,8 +435,11 @@
     if (!origin) return;
     const { moved } = origin;
     origin = null;
-    sprite.classList.remove('is-dragging');
-    if (event.pointerId != null && sprite.hasPointerCapture?.(event.pointerId)) {
+    sprite.classList.remove("is-dragging");
+    if (
+      event.pointerId != null &&
+      sprite.hasPointerCapture?.(event.pointerId)
+    ) {
       sprite.releasePointerCapture(event.pointerId);
     }
     if (!moved) {
@@ -383,17 +461,17 @@
     }, 0);
   }
 
-  sprite.addEventListener('pointerup', endDrag);
-  sprite.addEventListener('pointercancel', endDrag);
+  sprite.addEventListener("pointerup", endDrag);
+  sprite.addEventListener("pointercancel", endDrag);
 
   // A window can shrink while the pet sits in a corner it no longer fits.
-  window.addEventListener('resize', () => {
+  window.addEventListener("resize", () => {
     if (mounted) applyPosition();
   });
 
   // --- hiding ----------------------------------------------------------------
 
-  hideButton.addEventListener('click', async () => {
+  hideButton.addEventListener("click", async () => {
     settings = await updateSettings({ petHidden: true });
     render();
   });
@@ -402,7 +480,7 @@
 
   // Drifting off mid-session: the pet notices when you come back and looks
   // hurt for a moment. Soft guilt only — nothing is blocked (DESIGN.md sec.9).
-  document.addEventListener('visibilitychange', () => {
+  document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       leftTheTab = true;
       return;
@@ -420,8 +498,13 @@
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local') return;
-    if (!changes[SESSION_KEY] && !changes[PROFILE_KEY] && !changes[SETTINGS_KEY]) return;
+    if (area !== "local") return;
+    if (
+      !changes[SESSION_KEY] &&
+      !changes[PROFILE_KEY] &&
+      !changes[SETTINGS_KEY]
+    )
+      return;
 
     // Growing up mid-celebration is the point — swap the sprite immediately.
     if (changes[PROFILE_KEY]) {
@@ -441,7 +524,11 @@
     render();
   });
 
-  [session, profile, settings] = await Promise.all([getSession(), getProfile(), getSettings()]);
+  [session, profile, settings] = await Promise.all([
+    getSession(),
+    getProfile(),
+    getSettings(),
+  ]);
   stage = profile.stage;
   render();
   scheduleAmbient();
