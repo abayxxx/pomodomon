@@ -36,8 +36,10 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          # Just the landing page. Uploading the whole repo would put the site
+          # at /pomodomon/docs/ and leave the root a 404, and would publish the
+          # extension source and build output as web assets for no reason.
+          path: './docs'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
