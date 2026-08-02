@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="options.css" />
+    <title>Pomodomon — your stats</title>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <div class="pet" id="pet-sprite" role="img" aria-label="Your pet"></div>
+        <div class="hero-text">
+          <h1 id="pet-name">Your buddy</h1>
+          <p class="sub">
+            <span id="stage-label">Sleepy baby</span>
+            <span id="hero-sub"></span>
+          </p>
+          <form class="rename" id="rename">
+            <label class="visually-hidden" for="name-input">Pet name</label>
+            <input id="name-input" type="text" maxlength="20" autocomplete="off" placeholder="Name your buddy" />
+            <button class="toggle" type="submit">Save</button>
+          </form>
+        </div>
+      </header>
+
+      <!-- Four numbers, no chart: these are single values, not trends -->
+      <section class="tiles" aria-label="Totals">
+        <div class="tile">
+          <p class="tile-value" id="stat-total">0m</p>
+          <p class="tile-label">Focused</p>
+        </div>
+        <div class="tile">
+          <p class="tile-value" id="stat-sessions">0</p>
+          <p class="tile-label">Sessions</p>
+        </div>
+        <div class="tile">
+          <p class="tile-value" id="stat-streak">0</p>
+          <p class="tile-label">Day streak</p>
+        </div>
+        <div class="tile">
+          <p class="tile-value" id="stat-best">0</p>
+          <p class="tile-label">Best streak</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Your year</h2>
+          <button class="toggle" id="view-toggle" aria-pressed="false">Table view</button>
+        </div>
+
+        <div id="heatmap-view">
+          <div class="heatmap-scroll">
+            <div class="heatmap" id="heatmap"></div>
+          </div>
+          <div class="legend">
+            <span class="legend-label">Less</span>
+            <div class="legend-steps" id="legend-steps"></div>
+            <span class="legend-label">More</span>
+          </div>
+        </div>
+
+        <!-- Same data, readable without relying on colour -->
+        <div id="table-view" hidden>
+          <table class="days">
+            <caption class="visually-hidden">Minutes focused per day</caption>
+            <thead>
+              <tr><th scope="col">Day</th><th scope="col">Focused</th></tr>
+            </thead>
+            <tbody id="days-body"></tbody>
+          </table>
+          <p class="empty" id="table-empty" hidden>No sessions yet.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Blocked while focusing</h2>
+          <button class="toggle" id="blocklist-reset">Reset to defaults</button>
+        </div>
+        <p class="sub">
+          Breaks are never blocked. Changes take effect from your next session.
+        </p>
+
+        <ul class="blocklist" id="blocklist"></ul>
+        <p class="empty" id="blocklist-empty" hidden>
+          Nothing blocked — focus sessions won't gate any sites.
+        </p>
+
+        <form class="add-domain" id="add-domain">
+          <label class="visually-hidden" for="domain-input">Domain to block</label>
+          <input
+            id="domain-input"
+            type="text"
+            placeholder="example.com"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="domain-error"
+          />
+          <button class="secondary" type="submit">Add</button>
+        </form>
+        <p class="error" id="domain-error" role="alert" hidden></p>
+      </section>
+
+      <section class="panel">
+        <h2>Your pet on pages</h2>
+        <div class="setting">
+          <p class="setting-label">Size</p>
+          <div class="choices" id="pet-size" role="group" aria-label="Pet size"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Your buddy's journey</h2>
+        <ol class="journey" id="journey"></ol>
+        <p class="empty" id="journey-empty" hidden>
+          Finish your first session and your story starts here.
+        </p>
+      </section>
+    </main>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

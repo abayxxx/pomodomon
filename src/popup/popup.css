@@ -1,0 +1,208 @@
+/* Warm pastel, soft edges — the pet's world, not a dashboard (DESIGN.md sec.3). */
+
+:root {
+  --bg: #fdf8f1;
+  --ink: #3a4a5c;
+  --ink-soft: #7d8a99;
+  --mint: #92e2c4;
+  --mint-deep: #3f9e7c;
+  --blue: #5b8dd6;
+  --line: #ece3d8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+/* Must outrank the `display: flex` on section below — an author display rule
+   otherwise beats the UA's [hidden] rule and every view stays on screen. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  width: 260px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 18px 20px;
+  text-align: center;
+}
+
+.pet {
+  width: 64px;
+  height: 64px;
+  /* Sheet image, size and row are set from JS (src/common/sprite.js) so the
+     geometry lives in exactly one place. */
+  background-repeat: no-repeat;
+  /* Keep the sprite chunky rather than blurred. */
+  image-rendering: pixelated;
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+}
+
+.lede {
+  color: var(--ink-soft);
+}
+
+.naming {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.naming-label {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.naming input {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+}
+
+.naming input:focus {
+  border-color: var(--mint-deep);
+  outline: none;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.profile {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.link {
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--ink);
+}
+
+.profile b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.phase {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.clock {
+  font-size: 44px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.choices {
+  display: flex;
+  gap: 6px;
+}
+
+.choices button {
+  flex: 1;
+  padding: 7px 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.choices button[aria-pressed="true"] {
+  border-color: var(--mint-deep);
+  background: var(--mint);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.primary,
+.secondary,
+.ghost {
+  padding: 10px 0;
+  border: 0;
+  border-radius: 11px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Naming is optional, so it must not compete with the main action. */
+.secondary {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.secondary:hover {
+  border-color: var(--mint-deep);
+}
+
+.primary {
+  background: var(--mint-deep);
+  color: #fff;
+}
+
+.ghost {
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.primary:hover {
+  filter: brightness(1.06);
+}
+
+.ghost:hover {
+  color: var(--ink);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}

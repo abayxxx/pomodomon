@@ -1,0 +1,117 @@
+/* Full-page take-over. Same palette as the popup so it reads as the same
+   creature, but calm and roomy rather than dense — this page should feel like
+   a gentle "not yet", not an error screen (DESIGN.md sec.9). */
+
+:root {
+  --bg: #fdf8f1;
+  --ink: #3a4a5c;
+  --ink-soft: #7d8a99;
+  --mint-deep: #3f9e7c;
+  --blue: #5b8dd6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+/* Must outrank the `display: flex` on section below — an author display rule
+   otherwise beats the UA's [hidden] rule and every view stays on screen. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  max-width: 420px;
+  text-align: center;
+}
+
+.pet {
+  /* Twice the sprite's natural 64px — the block page is the pet's big moment. */
+  width: 128px;
+  height: 128px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+/* Hold a single frame for anyone who'd rather not have motion on screen. */
+@media (prefers-reduced-motion: reduce) {
+  .pet {
+    animation: none !important;
+  }
+}
+
+h1 {
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  margin-top: 6px;
+  color: var(--ink-soft);
+}
+
+#remaining {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.primary,
+.ghost {
+  border: 0;
+  border-radius: 11px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  padding: 11px 22px;
+  background: var(--mint-deep);
+  color: #fff;
+  text-decoration: none;
+}
+
+.ghost {
+  padding: 8px 14px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.primary:hover {
+  filter: brightness(1.06);
+}
+
+.ghost:hover {
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+    <title>Pomodomon</title>
+  </head>
+  <body>
+    <main class="card">
+      <!-- Painted from the sprite sheet so it shows the pet's real stage. -->
+      <div class="pet" id="pet-sprite" role="img" aria-label="Your pet"></div>
+
+      <!-- Idle: pick a length and start -->
+      <section id="view-idle" hidden>
+        <p class="lede">Ready when you are.</p>
+        <div class="choices" id="focus-choices" role="group" aria-label="Focus length"></div>
+        <button class="primary" id="start-focus">Start focus</button>
+      </section>
+
+
+      <!-- Running: count down -->
+      <section id="view-running" hidden>
+        <p class="phase" id="phase-label"></p>
+        <p class="clock" id="clock">00:00</p>
+        <button class="ghost" id="stop">Stop</button>
+      </section>
+
+      <!-- Just finished: celebrate, then wait for a choice -->
+      <section id="view-done" hidden>
+        <p class="lede" id="done-message"></p>
+
+        <!-- Offered once, after the first session — when there's something to
+             be attached to (DESIGN.md sec.7) -->
+        <form class="naming" id="naming" hidden>
+          <label class="naming-label" for="name-input">Give your buddy a name?</label>
+          <input
+            id="name-input"
+            type="text"
+            maxlength="20"
+            autocomplete="off"
+            placeholder="Mochi"
+          />
+          <button class="secondary" type="submit">Save name</button>
+        </form>
+
+        <button class="primary" id="start-next"></button>
+        <button class="ghost" id="skip">Skip</button>
+      </section>
+
+      <!-- Last, so it stays at the bottom whichever view is showing -->
+      <div class="footer">
+        <p class="profile" id="profile-line" hidden></p>
+        <!-- Only appears once the pet has been hidden — the way back -->
+        <button class="link" id="show-pet" hidden>Show pet on pages</button>
+        <button class="link" id="open-stats">View stats</button>
+      </div>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

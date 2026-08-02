@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="block.css" />
+    <title>Not now — Pomodomon</title>
+  </head>
+  <body>
+    <main class="card">
+      <!-- Painted from the sprite sheet so it shows the pet's real stage. -->
+      <div class="pet" id="pet-sprite" role="img" aria-label="Your pet"></div>
+
+      <!-- Focus still running: the pet holds the door -->
+      <section id="view-blocked" hidden>
+        <h1 id="headline">Not now.</h1>
+        <p class="sub"><span id="still-studying">We're still studying — </span><span id="remaining">…</span> to go.</p>
+        <button class="ghost" id="end-session">End session early</button>
+      </section>
+
+      <!-- Session over: get out of the way -->
+      <section id="view-free" hidden>
+        <h1>All done!</h1>
+        <p class="sub">Go enjoy yourself — you earned it.</p>
+        <a class="primary" id="continue" href="#">Continue</a>
+      </section>
+    </main>
+
+    <script type="module" src="block.js"></script>
+  </body>
+</html>
