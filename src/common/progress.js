@@ -124,7 +124,7 @@ export function isNeglected(profile, now = Date.now()) {
 export function formatDuration(totalMinutes) {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  if (!hours) return `${minutes}minutes`;
+  if (!hours) return `${minutes}m`;
   return minutes ? `${hours}h ${minutes}m` : `${hours}h`;
 }
 
