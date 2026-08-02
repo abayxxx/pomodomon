@@ -155,6 +155,20 @@ more collectible creatures.
 
 ---
 
+## Contributing
+
+Issues and pull requests welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). The
+short version: no build step, no dependencies, and don't hand-edit `assets/`
+because the art is generated.
+
+---
+
+## Licence
+
+[MIT](LICENSE) — use it, fork it, ship your own version.
+
+---
+
 ## Docs
 
 | | |
@@ -162,3 +176,4 @@ more collectible creatures.
 | [DESIGN.md](DESIGN.md) | the product thinking — what it should feel like, and what was deliberately left out |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | how it's built and why: the timer, blocking, growth, the art pipeline |
 | [STORE.md](STORE.md) | everything needed to publish to the Chrome Web Store |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | running it locally, the art pipeline, and conventions |
