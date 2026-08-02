@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pomodomon — a Pomodoro timer with a pet that studies beside you</title>
+    <meta
+      name="description"
+      content="Focus to raise your Pomodomon. A Pomodoro timer with a pixel creature that studies beside you, blocks distractions, and grows with every hour you focus."
+    />
+    <link rel="icon" href="pet-sheet.png" />
+
+    <!-- Open Graph, so a shared link shows the pet -->
+    <meta property="og:title" content="Pomodomon" />
+    <meta
+      property="og:description"
+      content="A Pomodoro timer with a pixel creature that studies beside you and grows with every hour you focus."
+    />
+    <meta property="og:image" content="stages.png" />
+    <meta property="og:type" content="website" />
+
+    <style>
+      :root {
+        --bg: #fdf8f1;
+        --surface: #fffdf9;
+        --ink: #3a4a5c;
+        --ink-soft: #7d8a99;
+        --line: #ece3d8;
+        --mint: #3f9e7c;
+        --mint-deep: #2f7f63;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1b1f26;
+          --surface: #232830;
+          --ink: #e8edf2;
+          --ink-soft: #9aa6b4;
+          --line: #333a45;
+          --mint: #7fd3b0;
+          --mint-deep: #92e2c4;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .wrap {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* --- the live pet ----------------------------------------------------
+         Same technique the extension uses: one sheet, a 64px window, and
+         background-position stepped through the frames. */
+      .pet {
+        width: 128px;
+        height: 128px;
+        background-image: url("pet-sheet.png");
+        background-repeat: no-repeat;
+        background-size: 1024px 6528px;
+        image-rendering: pixelated;
+        animation: play 1.6s steps(8) infinite;
+      }
+      @keyframes play {
+        from { background-position-x: 0; }
+        to { background-position-x: -1024px; }
+      }
+      /* row = stage * 17 + animation, at 2x */
+      .pet.baby-idle { background-position-y: -0px; }
+      .pet.mid-study { background-position-y: -2304px; animation-duration: 1s; }
+      .pet.grown-idle { background-position-y: -4352px; }
+      .pet.grown-cheer {
+        background-position-y: -6272px;
+        animation-duration: 0.7s;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pet { animation: none; }
+      }
+
+      /* --- hero ------------------------------------------------------------ */
+      header {
+        padding: 72px 0 56px;
+        text-align: center;
+      }
+
+      header .pet {
+        margin: 0 auto 8px;
+      }
+
+      h1 {
+        font-size: clamp(38px, 8vw, 56px);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .tagline {
+        max-width: 30ch;
+        margin: 12px auto 0;
+        color: var(--ink-soft);
+        font-size: clamp(17px, 3.4vw, 20px);
+      }
+
+      .cta {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 28px;
+      }
+
+      .button {
+        padding: 12px 22px;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        background: var(--mint);
+        color: #fff;
+        font-weight: 650;
+        text-decoration: none;
+      }
+
+      .button.ghost {
+        border-color: var(--line);
+        background: var(--surface);
+        color: var(--ink);
+      }
+
+      .button:hover { filter: brightness(1.07); }
+
+      .note {
+        margin-top: 14px;
+        color: var(--ink-soft);
+        font-size: 14px;
+      }
+
+      /* --- sections -------------------------------------------------------- */
+      section {
+        padding: 44px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      h2 {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      h3 {
+        margin-top: 6px;
+        font-size: clamp(22px, 4.5vw, 27px);
+        font-weight: 650;
+        letter-spacing: -0.015em;
+      }
+
+      p + p, h3 + p { margin-top: 14px; }
+
+      .lead { color: var(--ink-soft); }
+
+      figure {
+        margin: 26px 0 0;
+        text-align: center;
+      }
+
+      figure img {
+        max-width: 100%;
+        height: auto;
+        image-rendering: pixelated;
+      }
+
+      figcaption {
+        margin-top: 12px;
+        color: var(--ink-soft);
+        font-size: 14px;
+      }
+
+      .grid {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        margin-top: 26px;
+      }
+
+      .card {
+        padding: 18px 20px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+      }
+
+      .card h4 {
+        font-size: 16px;
+        font-weight: 650;
+      }
+
+      .card p {
+        margin-top: 6px;
+        color: var(--ink-soft);
+        font-size: 15px;
+      }
+
+      .stages {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 30px;
+        margin-top: 28px;
+      }
+
+      .stage {
+        text-align: center;
+      }
+
+      .stage .pet {
+        width: 96px;
+        height: 96px;
+        background-size: 768px 4896px;
+      }
+      @keyframes play-sm {
+        from { background-position-x: 0; }
+        to { background-position-x: -768px; }
+      }
+      .stage .pet {
+        animation-name: play-sm;
+      }
+      .stage .baby-idle { background-position-y: -0px; }
+      .stage .mid-idle { background-position-y: -1632px; }
+      .stage .grown-idle { background-position-y: -3264px; }
+
+      .stage b {
+        display: block;
+        margin-top: 8px;
+        font-size: 15px;
+      }
+
+      .stage span {
+        color: var(--ink-soft);
+        font-size: 14px;
+      }
+
+      ol.steps {
+        margin: 22px 0 0;
+        padding-left: 22px;
+        color: var(--ink-soft);
+      }
+
+      ol.steps li { margin-bottom: 6px; }
+
+      code {
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.9em;
+        color: var(--ink);
+      }
+
+      a { color: var(--mint-deep); }
+
+      footer {
+        padding: 40px 0 64px;
+        border-top: 1px solid var(--line);
+        color: var(--ink-soft);
+        font-size: 14px;
+        text-align: center;
+      }
+
+      footer a { margin: 0 8px; }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="pet grown-idle" role="img" aria-label="A small green pixel creature in a graduation cap, breathing"></div>
+        <h1>Pomodomon</h1>
+        <p class="tagline">A Pomodoro timer with a pet that studies beside you.</p>
+
+        <div class="cta">
+          <a class="button" href="https://github.com/abayxxx/pomodomon">Get it on GitHub</a>
+          <a class="button ghost" href="#how">How it works</a>
+        </div>
+        <p class="note">Chrome, Edge, Brave and Opera · free and open source</p>
+      </div>
+    </header>
+
+    <section id="how">
+      <div class="wrap">
+        <h2>The idea</h2>
+        <h3>Most focus timers are a countdown and a guilt trip</h3>
+        <p class="lead">
+          This one is a companion. Start a session and a little creature appears
+          in the corner of your page and gets to work alongside you. Distracting
+          sites are gated while the timer runs. Every minute you actually focus
+          is banked — and your buddy grows on it.
+        </p>
+
+        <figure>
+          <img src="moods.png" width="636" alt="The pet studying, celebrating, looking sad, asleep, drinking tea, and thinking" />
+          <figcaption>It studies when you study, and notices when you don't.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Growing up</h2>
+        <h3>Three stages, earned in real hours</h3>
+        <p class="lead">
+          Growth is tied to focus time you actually did — completed sessions
+          only, with time away from the keyboard subtracted. It takes weeks, and
+          that's the point.
+        </p>
+
+        <div class="stages">
+          <div class="stage">
+            <div class="pet baby-idle"></div>
+            <b>Sleepy baby</b>
+            <span>from the start</span>
+          </div>
+          <div class="stage">
+            <div class="pet mid-idle"></div>
+            <b>Lil' student</b>
+            <span>5 hours</span>
+          </div>
+          <div class="stage">
+            <div class="pet grown-idle"></div>
+            <b>Cosy scholar</b>
+            <span>20 hours</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>What's in it</h2>
+        <h3>Everything you'd want, nothing you wouldn't</h3>
+
+        <div class="grid">
+          <div class="card">
+            <h4>⏱ A timer that survives</h4>
+            <p>15, 25 or 50 minutes with breaks, counting down on the toolbar. Close the popup; nothing changes.</p>
+          </div>
+          <div class="card">
+            <h4>🚫 Blocking, during focus only</h4>
+            <p>Distracting sites land on your pet's own "not now" page. Breaks are always yours. The list is yours to edit.</p>
+          </div>
+          <div class="card">
+            <h4>🔥 Streaks</h4>
+            <p>Study daily to keep the run going. Skip a day and your pet gets a little lonely.</p>
+          </div>
+          <div class="card">
+            <h4>📊 A year at a glance</h4>
+            <p>A contributions-style heatmap of every day you studied, plus totals and your pet's own timeline.</p>
+          </div>
+          <div class="card">
+            <h4>✨ Personality</h4>
+            <p>Name it, drag it anywhere, resize it, hide it. It greets you by the hour and potters about on its own.</p>
+          </div>
+          <div class="card">
+            <h4>🔒 Yours alone</h4>
+            <p>No account, no sync, no analytics. The extension contains no networking code at all.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Install</h2>
+        <h3>From source, for now</h3>
+        <p class="lead">Not on the Chrome Web Store yet. It takes a minute:</p>
+        <ol class="steps">
+          <li>Download or clone <a href="https://github.com/abayxxx/pomodomon">the repository</a></li>
+          <li>Open <code>chrome://extensions</code></li>
+          <li>Turn on <b>Developer mode</b>, top right</li>
+          <li>Click <b>Load unpacked</b> and pick the folder</li>
+          <li>Pin Pomodomon so you can see the countdown</li>
+        </ol>
+        <p class="note">Then press <b>Cmd/Ctrl + Shift + S</b> and get to work.</p>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="wrap">
+        <h2>Privacy</h2>
+        <h3>Pomodomon collects nothing</h3>
+        <p class="lead">
+          Everything the extension records — your focus history, streaks, your
+          pet's name, your block list and preferences — is stored locally on your
+          own computer using the browser's extension storage. It never leaves
+          your device.
+        </p>
+        <p class="lead">
+          There is no networking code, no analytics, and no third-party services.
+          The extension does not read the content of the pages you visit; site
+          blocking works only on addresses you chose. Removing the extension
+          removes everything it stored.
+        </p>
+        <p class="note">
+          Questions or problems:
+          <a href="https://github.com/abayxxx/pomodomon/issues">open an issue</a>.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <div class="pet grown-cheer" style="margin: 0 auto 16px"></div>
+        <p>Built with far too much care for a small green blob.</p>
+        <p style="margin-top: 10px">
+          <a href="https://github.com/abayxxx/pomodomon">GitHub</a> ·
+          <a href="#privacy">Privacy</a> ·
+          <a href="https://github.com/abayxxx/pomodomon/issues">Issues</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

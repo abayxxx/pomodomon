@@ -125,6 +125,15 @@ Prefer hand-drawn art? Drop in a sheet matching the layout in
 
 ---
 
+## Landing page
+
+`docs/` is a GitHub Pages site — enable it under **Settings → Pages → Deploy
+from a branch → `main` / `/docs`**. The hero pet animates from the live sprite
+sheet rather than a static mockup, and the `#privacy` section doubles as the
+privacy policy URL the Chrome Web Store requires.
+
+---
+
 ## Publishing
 
 `python3 tools/package.py` builds the Chrome Web Store zip from the manifest

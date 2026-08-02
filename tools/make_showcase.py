@@ -7,6 +7,7 @@ README can't drift from the art.
 Usage:  python3 tools/make_showcase.py
 """
 import os
+import shutil
 
 from pixels import upscale, write_png
 from render import STAGES, render_pose
@@ -36,6 +37,12 @@ def compose(frames, scale, gap):
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
+
+    # The landing page animates the live sheet, so it needs its own copy —
+    # GitHub Pages serves docs/ as the site root and can't reach assets/.
+    sheet = os.path.join(REPO_ROOT, "assets", "pet-sheet.png")
+    shutil.copyfile(sheet, os.path.join(OUT_DIR, "pet-sheet.png"))
+    print("copied docs/pet-sheet.png")
 
     # The growth arc — the hook the whole product is built on.
     stages = [render_pose({"eyes": "open", "mouth": "smile"}, stage) for stage in STAGES]
