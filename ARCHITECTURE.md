@@ -389,6 +389,12 @@ borders, offset shadows with **no blur**, a faint 8px grid, and buttons that
 move onto their own shadow when pressed. Blur is the single thing that stops
 something reading as pixel art.
 
+Sections on the landing page are boxed panels, the same as the stats page's,
+and the page is **light only**. It had a dark mode, which meant that on a dark
+system the landing page and the extension looked like two different products —
+and the extension has no dark mode to match. A landing page should look like
+the thing it advertises.
+
 The same treatment is applied across the extension's own surfaces (popup, block
 page, stats page) from the same tokens: `--edge`, `--shadow`, `--grid`. They're
 duplicated per stylesheet rather than shared, because each page loads its own

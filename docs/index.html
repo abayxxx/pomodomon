@@ -35,20 +35,8 @@
         --grid: rgb(58 74 92 / 5%);
       }
 
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #1b1f26;
-          --surface: #232830;
-          --ink: #e8edf2;
-          --ink-soft: #9aa6b4;
-          --line: #333a45;
-          --mint: #7fd3b0;
-          --mint-deep: #92e2c4;
-          --edge: #46505e;
-          --shadow: #0e1116;
-          --grid: rgb(255 255 255 / 4%);
-        }
-      }
+      /* No dark mode on purpose: the extension itself is light only, and a
+         landing page should look like the thing it's advertising. */
 
       * {
         box-sizing: border-box;
@@ -172,9 +160,15 @@
 
       /* --- sections -------------------------------------------------------- */
       section {
-        padding: 44px 0;
-        /* A dashed rule reads as a dotted pixel divider rather than a hairline. */
-        border-top: 3px dashed var(--line);
+        padding: 14px 20px;
+      }
+
+      /* Each section is a panel, matching the extension's stats page. */
+      section > .wrap {
+        padding: 28px 26px;
+        border: 3px solid var(--edge);
+        background: var(--surface);
+        box-shadow: 5px 5px 0 var(--shadow);
       }
 
       h2 {
@@ -317,8 +311,7 @@
       a { color: var(--mint-deep); }
 
       footer {
-        padding: 40px 0 64px;
-        border-top: 3px dashed var(--line);
+        padding: 34px 0 64px;
         color: var(--ink-soft);
         font-size: 14px;
         text-align: center;
