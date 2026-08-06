@@ -53,13 +53,20 @@ extension contains no network code at all.
 
 ## Install
 
-Not on the Chrome Web Store yet. To run it from source:
+**[Add to Chrome — free](https://chromewebstore.google.com/detail/fnhfkipinamlefgajmbhblnemlkdpcoe)**
+
+Then pin Pomodomon so you can see the badge countdown.
+
+<details>
+<summary>Or run it from source</summary>
 
 1. Download or clone this repo
 2. Open `chrome://extensions`
 3. Turn on **Developer mode** (top right)
 4. Click **Load unpacked** and pick the project folder
 5. Pin Pomodomon so you can see the badge countdown
+
+</details>
 
 Then press **Cmd/Ctrl + Shift + S**, or click the icon and hit start.
 
