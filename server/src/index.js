@@ -18,8 +18,10 @@ import { verifyTurnstile } from './turnstile.js';
 
 /** Nobody clicks faster than this. Scripted loops do. */
 const BURST_PER_MIN = 6;
-/** How long the model gets before the pet gives up on it. */
-const MODEL_TIMEOUT_MS = 12_000;
+/** How long each attempt at the model gets before the pet gives up on it. */
+const MODEL_TIMEOUT_MS = 11_000;
+/** Transient upstream failures get one more go. See completeWithRetry(). */
+const RETRY_DELAY_MS = 700;
 
 const secrets = (env) => [env.TOKEN_SECRET, env.TOKEN_SECRET_PREVIOUS].filter(Boolean);
 
@@ -120,6 +122,35 @@ async function burstOk(env, installId, now) {
   return results.length < BURST_PER_MIN;
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * One retry on a transient upstream failure.
+ *
+ * Shared free endpoints spend a lot of their time rate-limited, and a 429 there
+ * means "busy right now", not "no". Measured on the live service, a single
+ * pinned free model failed on the first request and the free router failed
+ * roughly half the time — most of it 429s that a second attempt a moment later
+ * would have cleared.
+ *
+ * Only for 429 and 5xx. A 401 is a bad key and a 404 is a model that does not
+ * exist; retrying those wastes the user's time to arrive at the same answer.
+ * A refusal is a decision, not a failure, so it is not retried either.
+ */
+async function completeWithRetry(provider, args) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      return await provider.complete({ ...args, signal: AbortSignal.timeout(MODEL_TIMEOUT_MS) });
+    } catch (error) {
+      const transient = error?.status === 429 || (error?.status >= 500 && error?.status < 600);
+      if (attempt === 1 || !transient || error?.declined) throw error;
+      console.warn(`provider ${error.status}, retrying once`);
+      await sleep(RETRY_DELAY_MS);
+    }
+  }
+  throw new Error('unreachable');
+}
+
 async function explain(request, env, ctx) {
   const claims = await authenticate(request, env);
   if (!claims) return json({ error: 'unregistered' }, 401);
@@ -153,11 +184,9 @@ async function explain(request, env, ctx) {
   let outcome = 'error';
 
   try {
-    const provider = providerFor(env);
-    result = await provider.complete({
+    result = await completeWithRetry(providerFor(env), {
       system: systemPrompt(mode),
       user: userPrompt({ text, title: str(body.title, 120), host: str(body.host, 80) }),
-      signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
     });
     outcome = 'ok';
   } catch (error) {

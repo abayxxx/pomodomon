@@ -190,6 +190,33 @@ test('the landing page shows every creature', () => {
   }
 });
 
+test('every sprite row the landing page hardcodes is a real row', () => {
+  // The page reads the live sheets by arithmetic, exactly as the extension
+  // does. An offset that drifts shows the wrong creature doing the wrong thing,
+  // and nothing else would catch it.
+  const page = read('docs/index.html');
+  const FRAME = 64;
+  const FRAMES_ACROSS = 8;
+  const ROWS = 17;
+  const STAGES = 3;
+  // The page draws the sheet at several sizes — the hero at 2x, the moods at
+  // 1.5x, the answer-box portrait at 1x. Rather than hardcode that list, derive
+  // the scales in use from the background-size rules themselves.
+  const scales = [...page.matchAll(/background-size:\s*(\d+)px\s+(\d+)px/g)]
+    .map((m) => Number(m[1]) / (FRAME * FRAMES_ACROSS))
+    .filter((scale) => scale > 0);
+  assert.ok(scales.includes(1) && scales.includes(2), 'expected at least 1x and 2x sheets');
+
+  const offsets = [...page.matchAll(/background-position-y:\s*-(\d+)px/g)].map((m) => Number(m[1]));
+  assert.ok(offsets.length >= 6, 'expected the stage, mood and answer-box portraits');
+
+  for (const offset of offsets) {
+    const rows = scales.map((scale) => offset / (FRAME * scale));
+    const whole = rows.some((n) => Number.isInteger(n) && n >= 0 && n < ROWS * STAGES);
+    assert.ok(whole, `${offset}px is not a whole row at any scale the page uses`);
+  }
+});
+
 test('the store zip would not carry the test harness', () => {
   const packager = read('tools/package.py');
   const include = packager.match(/INCLUDE = \[([^\]]+)\]/)[1];

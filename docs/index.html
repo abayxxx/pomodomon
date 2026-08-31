@@ -269,6 +269,93 @@
         line-height: 1.95;
       }
 
+      /* --- the answer box ---------------------------------------------------
+         A static replica of what the extension actually draws on a page: square
+         corners, a double frame in stacked box-shadow rings, and a hard offset
+         shadow. Blur is the one thing that instantly stops reading as pixel art,
+         so there is none anywhere in here. */
+      .demo {
+        margin-top: 30px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .askbox {
+        width: 100%;
+        max-width: 430px;
+        background: #fffdf4;
+        border: 3px solid var(--edge);
+        box-shadow:
+          0 0 0 3px #fffdf4,
+          0 0 0 6px var(--edge),
+          7px 7px 0 6px var(--shadow);
+        text-align: left;
+      }
+
+      .askbox-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        background: var(--mint);
+        color: #fffdf4;
+        border-bottom: 3px solid var(--edge);
+      }
+      .askbox-head b {
+        font-family: var(--display);
+        font-size: 11px;
+        font-weight: 400;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+      .askbox-head span {
+        font-family: var(--display);
+        font-size: 9px;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        opacity: 0.8;
+      }
+      .askbox-head i { margin-left: auto; font-style: normal; font-size: 11px; }
+
+      .askbox-main {
+        display: flex;
+        gap: 12px;
+        padding: 13px 13px 10px;
+        align-items: flex-start;
+      }
+      /* The portrait is the live sheet, same as everything else on this page.
+         Grown stage, "think" row — what it actually plays while an answer is on
+         its way. Row = stage 2 * 17 animations + 11, at 1x: 45 * 64 = 2880. */
+      .askbox .pet {
+        width: 64px;
+        height: 64px;
+        flex: 0 0 auto;
+        background-size: 512px 3264px;
+        background-position-y: -2880px;
+        border: 3px solid var(--edge);
+        background-color: var(--mint);
+        animation: none;
+      }
+      .askbox-text { min-width: 0; }
+      .askbox-quote {
+        margin: 0 0 9px;
+        font-size: 9px;
+        line-height: 1.8;
+        color: var(--ink-soft);
+      }
+      .askbox-answer { margin: 0; font-size: 12px; line-height: 1.9; }
+      .askbox-foot {
+        display: flex;
+        align-items: center;
+        border-top: 3px solid var(--edge);
+        padding: 7px 11px;
+        font-size: 9px;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+      .askbox-foot i { margin-left: auto; font-style: normal; color: var(--ink); }
+
       /* Five at once, so the choice is the thing you see rather than read
          about. They wrap rather than shrink — a 96px pet is a mush. */
       .creatures {
@@ -402,7 +489,10 @@
         <div class="pet grown-idle" role="img" aria-label="A small green pixel creature in a graduation cap, breathing"></div>
         <h1>Pomodomon</h1>
         <p class="tagline">A Pomodoro timer with a pet that studies beside you.</p>
-        <p class="note" style="margin-top: 10px">Five creatures. Pick one, and grow together.</p>
+        <p class="note" style="margin-top: 10px">
+          Five creatures. Pick one, and grow together —
+          <a href="#ask">and ask it what you're reading</a>.
+        </p>
 
         <div class="cta">
           <a class="button" href="https://chromewebstore.google.com/detail/fnhfkipinamlefgajmbhblnemlkdpcoe">Add to Chrome — free</a>
@@ -511,6 +601,60 @@
 
     <section>
       <div class="wrap">
+        <h2 id="ask">Ask your buddy</h2>
+        <h3>Hit a sentence that makes no sense? Ask the pet.</h3>
+        <p class="lead">
+          Select the sentence — or hold <b>Alt</b> and click it — and your buddy
+          explains it in two plain sentences, right where you are reading. No
+          tab to switch to, no chat window, no losing your place in the
+          paragraph.
+        </p>
+
+        <figure>
+          <div class="demo">
+            <div class="askbox">
+              <div class="askbox-head">
+                <b>Mochi</b><span>explaining</span><i>×</i>
+              </div>
+              <div class="askbox-main">
+                <div class="pet" role="img" aria-label="Your pet, thinking"></div>
+                <div class="askbox-text">
+                  <p class="askbox-quote">
+                    “the callback is invoked each time the target's visibility
+                    crosses one of those ratios”
+                  </p>
+                  <p class="askbox-answer">
+                    It means the browser tells you the moment the element becomes
+                    as visible as you asked for. You pick the amount, and it
+                    calls you when it crosses that line.
+                  </p>
+                </div>
+              </div>
+              <div class="askbox-foot">
+                9 left today <i>▼</i>
+              </div>
+            </div>
+          </div>
+          <figcaption>A real answer, in the box the extension actually draws.</figcaption>
+        </figure>
+
+        <p class="lead">
+          It stays out of the way: nothing appears unless you deliberately ask,
+          nothing pops up while you are typing, and it never interrupts a focus
+          session. Ten questions a day, no account, no sign-in, off until you
+          switch it on.
+        </p>
+        <p class="note">
+          <b>In preview.</b> It currently runs on a free AI endpoint, so some
+          answers don't arrive and those providers may keep what is sent. If
+          that's not a trade you want, leave it switched off — everything else
+          on this page works exactly as described, entirely on your own machine.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
         <h2 id="features">What's in it</h2>
         <h3>Everything you'd want, nothing you wouldn't</h3>
 
@@ -526,6 +670,10 @@
           <div class="card">
             <h4>🐣 Five to choose from</h4>
             <p>A slime, a dragon, a sparker, a ghost and a machine. Switch whenever you like — your hours come with you.</p>
+          </div>
+          <div class="card">
+            <h4>💬 Ask your buddy <em>(preview)</em></h4>
+            <p>Select a sentence and it explains it in two plain sentences. Opt-in, off by default, ten a day.</p>
           </div>
           <div class="card">
             <h4>🔥 Streaks</h4>
