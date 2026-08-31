@@ -15,6 +15,9 @@ src/background/blocking.js         declarativeNetRequest rules on/off
 src/common/session.js              shared state shape + pure helpers
 src/common/progress.js             banked minutes, growth stages, history
 src/common/sprite.js               sheet geometry, shared by all three surfaces
+src/common/species.js              the five creatures, mirroring tools/species.py
+src/common/ask.js                  the answer box's rules — modes, caps, sentences
+src/common/pixel-font.js           registers Silkscreen against a page's document
 src/common/personality.js          hover reactions + what the pet says
 src/common/settings.js             pet visibility and dragged position
 src/common/blocklist.js            blocked domains + defaults
@@ -24,6 +27,7 @@ src/popup/                         start a session, watch the clock
 src/block/                         the "not now" page blocked sites land on
 src/options/                       stats page — heatmap, totals, journey
 src/content/pet.js                 the corner pet injected into every page
+src/content/ask.js                 the answer box (opt-in, a leaf — see below)
 assets/                            generated icons + animation sheet
 tools/render.py                    SDF renderer — silhouette, shading, palette
 tools/make_sprites.py              animations as easing curves; builds the sheet
@@ -312,14 +316,35 @@ parameters**, not drawings — which is what makes 8 frames per animation
 affordable, since the in-betweens are computed. `tools/pixels.py` is just PNG
 output.
 
-To change how the pet looks, edit `RAMP` (colour), `Body` (silhouette), or
-`STAGES` (growth proportions) in `render.py`. To change how it moves, edit the
-pose builders in `make_sprites.py`.
+### Five creatures, one renderer
 
-`assets/pet-sheet.png` is 512×3264 (48 KB): eight 64px frames across, rows in
-**stage-major** order — all seventeen of the baby's animations, then the mid
-stage's, then the grown one's. The order is `ROW` in `sprite.js`, mirrored by
-`ANIMATION_NAMES` in `make_sprites.py`.
+`render.py` knows how to draw *a* creature; `species.py` says what each one is —
+a palette, a silhouette function, where the face sits, and lists of parts drawn
+behind, on, and in front of the body. To change how one **moves**, edit the pose
+builders in `make_sprites.py`; those are shared, so a change there moves all
+five.
+
+That split is the whole reason five creatures were affordable. The expensive
+part of a new pet was never the frames, it was deciding what it looks like: a
+pose is a *vocabulary* — `squash`, `lean`, `dy`, `narrow`, `gaze` — and any body
+can interpret it, so the animation curves came for free.
+
+They differ in shape rather than colour, deliberately. Five recolours of the
+same dome would be worthless; the point of choosing is that the choice shows.
+Two of them exist partly to prove the abstraction is real: **wisp** never
+touches the ground (no contact shadow, and its hem is a wave rather than a flat
+cut), and **bolt** scales the shared squash curve down to 0.28 and replaces the
+eyes with a lit visor. If those two render, anything will.
+
+`assets/pets/<id>-sheet.png` is 512×3264 (~50 KB each): eight 64px frames
+across, rows in **stage-major** order — all seventeen of the baby's animations,
+then the mid stage's, then the grown one's. The order is `ROW` in `sprite.js`,
+mirrored by `ANIMATION_NAMES` in `make_sprites.py`.
+
+One sheet per creature rather than one shared one: five stacked would be
+512×16320, and every page would download four creatures nobody asked for. The
+chosen species lives on the profile, next to the pet's name — it is identity,
+not a display preference — and switching keeps every banked minute.
 
 Legibility, not cost, is what limits new animations. At 64px an animation needs
 either a silhouette change or a prop: `spin` collapses the body's width to
@@ -330,6 +355,53 @@ Drop in hand-drawn art with that same layout and no code changes.
 `assert_eyes_fit()` runs at build time: the eyes are deliberately large for the
 kawaii proportions DESIGN.md §3 asks for, and at the baby's scale they once grew
 until the two discs merged into a single bar.
+
+## Asking your buddy about a sentence
+
+Opt-in, off by default, and injected as its own content script — `ask.js`, with
+its own shadow root, beside `pet.js` rather than inside it.
+
+**It is deliberately a leaf.** Nothing in the timer, the blocking rules, the
+service worker or the pet imports from it, and a test enforces that. If the
+service behind it is slow, broken, or gone in two years, everything the
+extension does today is completely unaffected. That is the only reason it was
+safe to add a network-shaped feature to a product whose defining claim is that
+it works entirely on your machine.
+
+`src/common/ask.js` holds the rules and no DOM: three fixed intents rather than
+free-form chat (a chat box in the corner of every page is exactly the
+distraction this extension exists to block), per-mode input caps, mode
+inference, the wording of every outcome, and `sentenceBounds()`. The transport
+is injected, which is what let the whole interaction ship and be exercised
+before there is anything on the other end of it — today it is a stub that says
+so in as many words.
+
+Two decisions worth recording:
+
+- **Per-mode caps, not one global one.** Define is capped at 80 characters
+  because a definition request longer than that isn't one; explain and simplify
+  get 500. A single tight cap looks like prudent cost control and isn't — input
+  is the cheaper half of a tiny cost, while a 500-character sentence out of real
+  documentation is ordinary, and truncating it hands someone an explanation of a
+  fragment.
+- **Alt-click selects a sentence.** A plain click can't be used — it would break
+  every link and form on the page — but "click the sentence you don't
+  understand" is the gesture people actually reach for. The text is flattened
+  from the whole block element rather than one text node, because technical
+  documentation is full of inline `<code>` and a sentence split across three
+  nodes is still one sentence.
+
+The answer renders as **plain text into a closed shadow root**, never as HTML.
+The reply will eventually come from a model reading arbitrary web pages, some of
+which contain text aimed at models; plain text means injected markup cannot
+execute even if the model is talked into emitting it. For the same class of
+reason the box builds its DOM node by node — an `innerHTML` assignment throws
+outright on a site that enables Trusted Types.
+
+Unlike the pet's speech bubble, which is `aria-hidden` decoration, the box is
+content the user explicitly asked for: `role="dialog"`, `aria-modal="false"` so
+it never traps focus on someone else's page, and the answer in an
+`aria-live="polite"` region.
 
 ## Storage is the user's
 
@@ -355,22 +427,33 @@ blocking altogether.
 
 ## Tests
 
-The pure helpers have no browser dependencies, so they're checked with plain
-`node:assert` scripts: clock formatting and break length (`session.js`), the
-idle discount in `activeMs()`, banking, growth thresholds, streak continuation
-and decay, name normalisation and hour milestones (`progress.js`), the heatmap's
-date grid via `buildCalendar()` (`options.js`), and `buildRules()`
-(`blocking.js`).
+`npm test` runs Node's built-in test runner against a root `package.json` with
+`"type": "module"`. No dependencies, no install step, and `tools/package.py`
+never puts any of it in the store zip.
 
-One further check guards the seam where Python and JS must agree with nothing
-linking them: the sprite sheet's real PNG dimensions against the geometry
-constants in `pet.js`, the animation order against `make_sprites.py`, and the
-stage count against both `pixels.py` and `progress.js` — a growth stage with no
-sprite row would index off the end of the sheet.
+The suite covers two different kinds of failure.
 
-There is no committed harness yet — it lands with milestone 4's progression
-logic, most likely as a root `package.json` with `"type": "module"` plus
-`node --test`.
+**Logic.** The pure helpers have no browser dependencies: clock formatting and
+break length (`session.js`), the idle discount in `activeMs()`, banking, growth
+thresholds, streak continuation and decay, name normalisation and hour
+milestones (`progress.js`), domain normalising (`blocklist.js`), reaction and
+line picking with an injected random (`personality.js`), and sentence detection
+(`ask.js`).
+
+**Seams where Python and JS must agree with nothing linking them.** Every
+sheet's real PNG dimensions against the geometry constants in `sprite.js`; the
+animation order against `ANIMATION_NAMES`; the species registry in
+`species.js` against the one in `tools/species.py`, id for id and in order — add
+a creature to one side and forget the other and the suite says so.
+
+**Wiring that only fails once a browser loads the extension.** A manifest naming
+a file that isn't there; an import path that drifted during a refactor; a
+`getElementById` for markup nobody added; a content script importing a module
+that was never made web-accessible; an `innerHTML` assignment that would throw
+on a site using Trusted Types; and the leaf rule below.
+
+What still can't be checked here: the browser APIs, the rendered art, and the
+overlay's behaviour on a real page.
 
 
 ## The landing page

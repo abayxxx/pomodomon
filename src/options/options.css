@@ -510,6 +510,88 @@ h2 {
   font-size: 10px;
 }
 
+/* A standing caveat rather than an error, so it reads as information about the
+   feature and not as something the user broke. */
+.sub.notice {
+  border-left: 3px solid var(--mint-deep);
+  padding-left: 10px;
+  margin-top: 10px;
+}
+
+/* --- which creature ------------------------------------------------------- */
+
+/* Auto-fit rather than a fixed five columns: at 560px five 96px cards would
+   force the page to scroll sideways, and this row is the one thing on the page
+   people will want to look at closely. */
+.species-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.species {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px 10px;
+  border: 3px solid var(--edge);
+  border-radius: 0;
+  background: var(--bg);
+  box-shadow: 4px 4px 0 var(--shadow);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.06s steps(1), box-shadow 0.06s steps(1);
+}
+
+/* The chosen one gets the hard shadow in ink rather than the soft sand, so the
+   selection reads at a glance without recolouring the card and fighting the
+   creature's own palette. */
+.species[aria-pressed="true"] {
+  box-shadow: 4px 4px 0 var(--mint-deep);
+  border-color: var(--mint-deep);
+}
+
+.species:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.species[aria-pressed="true"]:hover {
+  box-shadow: 3px 3px 0 var(--mint-deep);
+}
+
+.species:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--shadow);
+}
+
+/* One 64px frame of the sheet, held still. paintSprite() sets the image and the
+   vertical offset; the size here has to match its scale of 1 exactly or the
+   element shows two creatures at once. */
+.species-art {
+  width: 64px;
+  height: 64px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.species-name {
+  font-family: var(--display);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.species-blurb {
+  color: var(--ink-soft);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

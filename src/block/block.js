@@ -64,7 +64,7 @@ function render() {
 
   if (session.phase === PHASE.FOCUS) {
     // Still working — the pet is at its book, not scolding you.
-    animateSprite(els.petSprite, stage, 'study', PET_SCALE);
+    animateSprite(els.petSprite, stage, 'study', PET_SCALE, profile?.species);
     els.headline.textContent = site ? `${site} can wait.` : 'Not now.';
     els.stillStudying.textContent = `${displayName(profile)} is still studying — `;
     renderRemaining();
@@ -75,7 +75,7 @@ function render() {
 
   // Focus is over (finished or stopped) and the rules are already gone, so
   // offer the way back rather than making them retype the address.
-  animateSprite(els.petSprite, stage, 'celebrate', PET_SCALE);
+  animateSprite(els.petSprite, stage, 'celebrate', PET_SCALE, profile?.species);
   els.continueLink.href = site ? `https://${site}` : '#';
   els.continueLink.hidden = !site;
   showView('free');

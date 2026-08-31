@@ -6,10 +6,14 @@ appears and studies alongside you, distracting sites are blocked while the timer
 runs, and the pet **visibly grows as your total focus time adds up** — so you
 feel like you're growing *with* your buddy.
 
-> Status: **MVP built.** Everything in §11's "In ✅" list works; nothing from
-> "Out ❌" has crept in. This doc is now a record of the intent *and* of where
-> the build went further — see §7 and §13, both of which grew past the original
-> plan. Still open: per-day/week charts (§6), streak milestone rewards (§5),
+> Status: **shipped and past the MVP.** Everything in §11's "In ✅" list works;
+> nothing from "Out ❌" has crept in. This doc is now a record of the intent
+> *and* of where the build went further — see §7, §13 and §14, all three of
+> which grew past the original plan.
+>
+> 1.3.0 delivered §14's v4 (five creatures) far more cheaply than that table
+> predicted, and added an opt-in answer box whose service is designed but not
+> built. Still open: per-day/week charts (§6), streak milestone rewards (§5),
 > and Firefox (§10).
 >
 > See `ARCHITECTURE.md` for how it's actually put together, and `README.md`
@@ -385,7 +389,7 @@ baby different proportions entirely, not just a smaller body.
 | **MVP** | 1 pet | Pet + growth + timer + blocking + streaks + stats. No shop. |
 | **v2** | low | Room-decor shop (static items) + palette-swap recolors |
 | **v3** | medium | Worn outfits/accessories (the per-frame anchor work) |
-| **v4** | high | Additional collectible pets |
+| **v4** | high | Additional collectible pets — **done in 1.3.0**, five to choose from |
 
 Later drips of content (new items monthly) double as retention.
 
@@ -393,5 +397,17 @@ Later drips of content (new items monthly) double as retention.
 > pipeline (§13), v2's static decor and palette-swap recolours are close to
 > free, and v3's per-frame anchor problem is tractable because poses are
 > parameters — a hat can track a computed head position instead of needing an
-> anchor painted into all 192 frames. v4 (a whole new creature) stays the
-> expensive one, since that's a design problem, not a drawing one.
+> anchor painted into all 192 frames.
+>
+> v4 turned out cheaper than this table assumed, and for a reason worth
+> recording: the expensive part of a new creature was never the frames, it was
+> deciding what it looks like. Once the renderer took a *species* — a palette, a
+> silhouette, a face position, and parts to draw — the animation curves came for
+> free, because a pose is a vocabulary every body can interpret. Five creatures
+> cost one refactor and four silhouettes rather than 1,632 drawings.
+>
+> The constraint that mattered was making them *differ in shape*, not colour.
+> Five recolours of the same dome would have been worthless — the point of
+> choosing is that the choice shows. Wisp (which never touches the ground) and
+> Bolt (which barely squashes) are the two that proved the abstraction was real
+> rather than cosmetic.

@@ -54,6 +54,12 @@
   const AMBIENT_MAX_MS = 55_000;
   const DEFAULT_POSITION = { right: 16, bottom: 16 };
 
+  // Shared with the answer box, so the face is fetched once per page.
+  const { PIXEL_STACK: PIXEL, ensurePixelFont } = await import(
+    url("src/common/pixel-font.js")
+  );
+  await ensurePixelFont(document);
+
   const styles = `
     :host { all: initial; }
     /* --size / --sheet-* are set on the host in applySize(), so changing the
@@ -66,7 +72,9 @@
     .pet {
       width: 100%;
       height: 100%;
-      background-image: url("${sheetUrl()}");
+      /* Set on the host in applyPosition(), because the creature can change
+         under us — picking a new species must repaint every open tab. */
+      background-image: var(--sheet);
       background-repeat: no-repeat;
       background-size: var(--sheet-w) var(--sheet-h);
       image-rendering: pixelated;
@@ -107,7 +115,10 @@
       background: #fffdf9;
       box-shadow: 0 2px 10px rgb(58 74 92 / 18%);
       color: #3a4a5c;
-      font: 500 12.5px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+      /* Small and loose, for the same reason src/popup/popup.css is: every
+         Silkscreen glyph is a capital, and these lines sit in a 150px bubble. */
+      font: 10px/1.7 ${PIXEL};
+      letter-spacing: 0.02em;
       text-align: center;
       white-space: nowrap;
       opacity: 0;
@@ -163,6 +174,9 @@
       background: #fffdf9;
       box-shadow: 0 1px 5px rgb(58 74 92 / 25%);
       color: #7d8a99;
+      /* Deliberately not the pixel face: this is the multiplication sign, and
+         the shipped subset is Latin only. A missing glyph here would leave the
+         dismiss button blank, which is the one control that must always work. */
       font: 600 12px/1 system-ui, sans-serif;
       cursor: pointer;
       opacity: 0;
@@ -204,6 +218,7 @@
   let profile = null;
   let settings = null;
   let stage = 0;
+  let species = null;
   let drifted = false;
   let leftTheTab = false;
   // `reacting` covers the whole hover response; `reaction` is only the
@@ -248,6 +263,7 @@
       height: ${size}px;
       z-index: 2147483647;
       pointer-events: none;
+      --sheet: url("${sheetUrl(species)}");
       --size: ${size}px;
       --sheet-w: ${SHEET_W * scale()}px;
       --sheet-h: ${SHEET_H * scale()}px;
@@ -510,6 +526,11 @@
     if (changes[PROFILE_KEY]) {
       profile = changes[PROFILE_KEY].newValue ?? profile;
       stage = profile?.stage ?? stage;
+      // A new creature means a different sheet, which rides on the host.
+      if (profile?.species !== species) {
+        species = profile?.species ?? species;
+        applyPosition();
+      }
     }
     if (changes[SETTINGS_KEY]) {
       settings = { ...settings, ...changes[SETTINGS_KEY].newValue };
@@ -530,6 +551,7 @@
     getSettings(),
   ]);
   stage = profile.stage;
+  species = profile.species;
   render();
   scheduleAmbient();
 })();

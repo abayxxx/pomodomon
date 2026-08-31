@@ -10,7 +10,8 @@ import os
 import shutil
 
 from pixels import upscale, write_png
-from render import STAGES, render_pose
+from render import render_pose
+from species import BY_ID, SPECIES
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(REPO_ROOT, "docs")
@@ -38,20 +39,39 @@ def compose(frames, scale, gap):
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
 
-    # The landing page animates the live sheet, so it needs its own copy —
+    # The landing page animates the live sheets, so it needs its own copies —
     # GitHub Pages serves docs/ as the site root and can't reach assets/.
-    sheet = os.path.join(REPO_ROOT, "assets", "pet-sheet.png")
-    shutil.copyfile(sheet, os.path.join(OUT_DIR, "pet-sheet.png"))
-    print("copied docs/pet-sheet.png")
+    os.makedirs(os.path.join(OUT_DIR, "pets"), exist_ok=True)
+    for species in SPECIES:
+        name = f"{species.id}-sheet.png"
+        shutil.copyfile(
+            os.path.join(REPO_ROOT, "assets", "pets", name),
+            os.path.join(OUT_DIR, "pets", name),
+        )
+    print(f"copied docs/pets/*.png ({len(SPECIES)} sheets)")
+
+    # The five creatures, side by side at their grown stage — the choice is the
+    # headline feature, so the README leads with all of them.
+    line_up = [
+        render_pose({"eyes": "open", "mouth": "smile"}, species.stages[2], species)
+        for species in SPECIES
+    ]
+    rows, w, h = compose(line_up, scale=4, gap=14)
+    write_png(os.path.join(OUT_DIR, "species.png"), rows, w, h)
+    print(f"wrote docs/species.png ({w}x{h})")
 
     # The growth arc — the hook the whole product is built on.
-    stages = [render_pose({"eyes": "open", "mouth": "smile"}, stage) for stage in STAGES]
+    sprout = BY_ID["sprout"]
+    stages = [
+        render_pose({"eyes": "open", "mouth": "smile"}, stage, sprout)
+        for stage in sprout.stages
+    ]
     rows, w, h = compose(stages, scale=4, gap=16)
     write_png(os.path.join(OUT_DIR, "stages.png"), rows, w, h)
     print(f"wrote docs/stages.png ({w}x{h})")
 
     # A few of the moods, at the mid stage.
-    mid = STAGES[1]
+    mid = sprout.stages[1]
     moods = [
         {"eyes": "closed", "book": True},                                   # studying
         {"eyes": "happy", "mouth": "smile", "blush": True, "sparkle": 0},   # celebrating
@@ -60,7 +80,7 @@ def main():
         {"eyes": "closed", "mug": True, "dy": 1.8, "lean": 1.2},            # sipping
         {"gaze_y": -0.9, "gaze": 0.35, "lean": 0.8, "mouth": None, "think": 1},
     ]
-    rows, w, h = compose([render_pose(pose, mid) for pose in moods], scale=3, gap=12)
+    rows, w, h = compose([render_pose(pose, mid, sprout) for pose in moods], scale=3, gap=12)
     write_png(os.path.join(OUT_DIR, "moods.png"), rows, w, h)
     print(f"wrote docs/moods.png ({w}x{h})")
 

@@ -12,29 +12,40 @@ only if you touch the art.
 2. `chrome://extensions` → **Developer mode** → **Load unpacked** → pick the folder
 3. Edit a file and hit **↻** on the extension card
 
-**One thing that catches everyone:** changing `src/content/pet.js` needs a
-reload *and* a refresh of any open page. Content scripts don't hot-reload, and
-a tab keeps running the old copy until you refresh it. Everything else — the
-popup, the block page, the stats page — reloads on its own.
+**One thing that catches everyone:** changing a content script — `pet.js` or
+`ask.js` — needs a reload *and* a refresh of any open page. Content scripts
+don't hot-reload, and a tab keeps running the old copy until you refresh it.
+Everything else — the popup, the block page, the stats page — reloads on its
+own.
 
 ## Don't edit `assets/` by hand
 
-The art is generated. `assets/pet-sheet.png` and the icons are build output, and
-your changes will be overwritten the next time anyone runs the generator.
+The art is generated. Everything under `assets/pets/` and the top-level icons
+are build output, and your changes will be overwritten the next time anyone runs
+the generator.
 
-To change how the pet **looks**, edit `tools/render.py` — `RAMP` for colour,
-`Body` for the silhouette, `STAGES` for growth. To change how it **moves**, edit
-the pose builders in `tools/make_sprites.py`. Then:
+The split worth knowing: **`tools/render.py` knows how to draw *a* creature;
+`tools/species.py` says what each of the five is.** A species is a palette, a
+silhouette function, where its face sits, and lists of parts drawn behind, on,
+and in front of its body. To change how one **moves**, edit the pose builders in
+`tools/make_sprites.py` — those are shared, so a change there moves all five.
 
 ```bash
 cd tools
-python3 make_sprites.py    # the animation sheet
-python3 make_icons.py      # toolbar icons
-python3 make_showcase.py   # README and landing page images
+python3 make_sprites.py           # every animation sheet
+python3 make_sprites.py ember     # or just one, while you iterate
+python3 make_icons.py             # toolbar icons, per species
+python3 make_showcase.py          # README and landing page images
 ```
 
-Everything uses only the Python standard library. If you'd rather draw the pet
-by hand, that's welcome too — drop in a sheet matching the layout described in
+**Adding a creature** means adding a `Species(...)` to `tools/species.py`, a
+matching entry to `src/common/species.js`, and running the generators. The pose
+vocabulary is shared, so you write a palette and a silhouette — not 408 frames.
+A test compares the two registries and fails if you update one and forget the
+other.
+
+Everything uses only the Python standard library. If you'd rather draw a pet by
+hand, that's welcome too — drop in a sheet matching the layout described in
 [ARCHITECTURE.md](ARCHITECTURE.md) and no code needs to change.
 
 ## Style
@@ -53,18 +64,34 @@ Match the code around you. A few conventions worth knowing:
 
 ## Testing
 
-There's no committed harness yet, which is the most useful thing anyone could
-add. The pure helpers in `src/common/` are written to be testable without a
-browser; wiring up `node --test` with a root `package.json` would be a genuinely
-welcome first contribution.
+```bash
+npm test     # node --test, no install step, no dependencies
+```
 
-Until then, please say in your PR what you exercised by hand. Anything touching
-blocking or the timer is worth stating explicitly, since those fail quietly.
+The suite covers two different things:
+
+- **Logic** — growth and stage thresholds, streak decay, the timer's idle
+  accounting, domain normalising, sentence detection, the species registries
+  agreeing across Python and JS.
+- **Wiring** — the things that only fail once a browser loads the extension: a
+  manifest naming a file that isn't there, an import path that drifted during a
+  refactor, a `getElementById` for markup nobody added, a content script
+  importing a module that was never made web-accessible.
+
+Anything in `src/common/` should be reachable from a test: keep it pure, take
+values, return values, and inject the clock or the randomness rather than
+reaching for `Date.now()` or `Math.random()` directly.
+
+Some things still can't be tested here — the browser APIs, the rendered art, the
+overlay's behaviour on a real page. Please say in your PR what you exercised by
+hand. Anything touching blocking or the timer is worth stating explicitly, since
+those fail quietly.
 
 ## Ideas
 
 The README's [open work](README.md#open-work) list is the honest backlog:
-Firefox support, per-day charts, streak milestones, and a test harness.
+Firefox support, per-day charts, streak milestones, and the service behind the
+answer box.
 [DESIGN.md](DESIGN.md) has the longer-term thinking, including what was
 deliberately left out and why.
 

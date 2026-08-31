@@ -23,7 +23,21 @@ import {
   remainingMs,
   setSession,
 } from '../common/session.js';
-import { applyFocus, displayName, getProfile, setProfile, stageLabel } from '../common/progress.js';
+import {
+  PROFILE_KEY,
+  applyFocus,
+  displayName,
+  getProfile,
+  setProfile,
+  stageLabel,
+} from '../common/progress.js';
+import { iconPaths } from '../common/sprite.js';
+// Imported for its side effect: it registers one message listener and nothing
+// else. Nothing in this file calls into it, and it imports nothing from the
+// timer — so however badly the ask service behaves, the session state machine
+// below cannot notice. See src/background/ask-relay.js for why it lives here at
+// all rather than in the content script.
+import './ask-relay.js';
 
 const BADGE_COLORS = {
   [PHASE.FOCUS]: '#3f9e7c',
@@ -129,6 +143,19 @@ async function dismissOutcome() {
 
 // ------------------------------------------------------------------- feedback
 
+/**
+ * The toolbar icon follows the creature. manifest.json can only name static
+ * paths, so it ships the default; this is the only way the icon can ever show
+ * what the user actually chose.
+ */
+async function syncIcon(species) {
+  try {
+    await api.action.setIcon({ path: iconPaths(species) });
+  } catch {
+    // Not worth failing a session transition over a picture.
+  }
+}
+
 async function syncBadge(session) {
   if (!isRunning(session)) {
     await api.action.setBadgeText({ text: '' });
@@ -148,7 +175,8 @@ async function notifyComplete(session) {
   const outcome = session.lastOutcome;
   const finishedFocus = outcome?.phase === PHASE.FOCUS;
   const breakMinutes = breakMinutesFor(session.round);
-  const name = displayName(await getProfile());
+  const profile = await getProfile();
+  const name = displayName(profile);
 
   let title;
   let message;
@@ -170,7 +198,7 @@ async function notifyComplete(session) {
 
   await api.notifications.create({
     type: 'basic',
-    iconUrl: api.runtime.getURL('assets/pet-128.png'),
+    iconUrl: iconPaths(profile.species)[128],
     title,
     message,
   });
@@ -192,7 +220,18 @@ async function recoverFromRestart() {
   await clearAlarms();
   await syncBadge(IDLE_SESSION);
   await disableBlocking();
+  await syncIcon((await getProfile()).species);
 }
+
+// Picking a new creature has to reach the toolbar too — the options page only
+// writes the profile, and this is what turns that into a new icon.
+api.storage.onChanged.addListener(async (changes, area) => {
+  if (area !== 'local' || !changes[PROFILE_KEY]) return;
+  const { oldValue, newValue } = changes[PROFILE_KEY];
+  if (newValue?.species && newValue.species !== oldValue?.species) {
+    await syncIcon(newValue.species);
+  }
+});
 
 api.runtime.onInstalled.addListener(recoverFromRestart);
 api.runtime.onStartup.addListener(recoverFromRestart);

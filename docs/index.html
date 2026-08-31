@@ -6,17 +6,17 @@
     <title>Pomodomon — a Pomodoro timer with a pet that studies beside you</title>
     <meta
       name="description"
-      content="Focus to raise your Pomodomon. A Pomodoro timer with a pixel creature that studies beside you, blocks distractions, and grows with every hour you focus."
+      content="Focus to raise your Pomodomon. A Pomodoro timer with five pixel creatures to choose from — one studies beside you, blocks distractions, and grows with every hour you focus."
     />
-    <link rel="icon" href="pet-sheet.png" />
+    <link rel="icon" href="pets/sprout-sheet.png" />
 
     <!-- Open Graph, so a shared link shows the pet -->
     <meta property="og:title" content="Pomodomon" />
     <meta
       property="og:description"
-      content="A Pomodoro timer with a pixel creature that studies beside you and grows with every hour you focus."
+      content="A Pomodoro timer with five pixel creatures to choose from. Yours studies beside you and grows with every hour you focus."
     />
-    <meta property="og:image" content="stages.png" />
+    <meta property="og:image" content="species.png" />
     <meta property="og:type" content="website" />
 
     <style>
@@ -83,12 +83,19 @@
       .pet {
         width: 128px;
         height: 128px;
-        background-image: url("pet-sheet.png");
+        /* Every sheet has identical geometry — only the file changes, which is
+           exactly what lets the extension swap creature without knowing
+           anything about creatures. Sprout is the default here too. */
+        background-image: url("pets/sprout-sheet.png");
         background-repeat: no-repeat;
         background-size: 1024px 6528px;
         image-rendering: pixelated;
         animation: play 1.6s steps(8) infinite;
       }
+      .pet.is-ember { background-image: url("pets/ember-sheet.png"); }
+      .pet.is-volt { background-image: url("pets/volt-sheet.png"); }
+      .pet.is-wisp { background-image: url("pets/wisp-sheet.png"); }
+      .pet.is-bolt { background-image: url("pets/bolt-sheet.png"); }
       @keyframes play {
         from { background-position-x: 0; }
         to { background-position-x: -1024px; }
@@ -262,6 +269,41 @@
         line-height: 1.95;
       }
 
+      /* Five at once, so the choice is the thing you see rather than read
+         about. They wrap rather than shrink — a 96px pet is a mush. */
+      .creatures {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 18px 26px;
+        margin-top: 28px;
+      }
+
+      .creature {
+        width: 132px;
+        text-align: center;
+      }
+
+      .creature .pet {
+        margin: 0 auto;
+      }
+
+      .creature b {
+        display: block;
+        margin-top: 6px;
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 11px;
+      }
+
+      .creature span {
+        display: block;
+        margin-top: 4px;
+        color: var(--ink-soft);
+        font-size: 10px;
+        line-height: 1.7;
+      }
+
       .stages {
         display: flex;
         flex-wrap: wrap;
@@ -360,6 +402,7 @@
         <div class="pet grown-idle" role="img" aria-label="A small green pixel creature in a graduation cap, breathing"></div>
         <h1>Pomodomon</h1>
         <p class="tagline">A Pomodoro timer with a pet that studies beside you.</p>
+        <p class="note" style="margin-top: 10px">Five creatures. Pick one, and grow together.</p>
 
         <div class="cta">
           <a class="button" href="https://chromewebstore.google.com/detail/fnhfkipinamlefgajmbhblnemlkdpcoe">Add to Chrome — free</a>
@@ -396,12 +439,54 @@
 
     <section>
       <div class="wrap">
+        <h2>Your buddy</h2>
+        <h3>Five creatures. Pick whichever one you like.</h3>
+        <p class="lead">
+          They are different creatures, not five colours of the same one — a
+          soft green thing, a small dragon, a big-eared sparker, a drifting
+          ghost, and a little machine. Change your mind whenever you like:
+          switching keeps every hour you have banked.
+        </p>
+
+        <div class="creatures">
+          <div class="creature">
+            <div class="pet grown-idle" role="img" aria-label="Sprout, a round green creature in a graduation cap"></div>
+            <b>Sprout</b>
+            <span>Likes books and quiet afternoons.</span>
+          </div>
+          <div class="creature">
+            <div class="pet grown-idle is-ember" role="img" aria-label="Ember, an orange dragon with horns, back spines and raised wings"></div>
+            <b>Ember</b>
+            <span>Hoards bookmarks instead of gold.</span>
+          </div>
+          <div class="creature">
+            <div class="pet grown-idle is-volt" role="img" aria-label="Volt, a yellow creature with tall pointed ears and cheek patches"></div>
+            <b>Volt</b>
+            <span>All ears and enthusiasm.</span>
+          </div>
+          <div class="creature">
+            <div class="pet grown-idle is-wisp" role="img" aria-label="Wisp, a translucent purple ghost floating above the ground"></div>
+            <b>Wisp</b>
+            <span>Drifts a little above everything.</span>
+          </div>
+          <div class="creature">
+            <div class="pet grown-idle is-bolt" role="img" aria-label="Bolt, a boxy grey machine with a lit cyan visor and an antenna"></div>
+            <b>Bolt</b>
+            <span>Runs a clean, quiet loop.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
         <h2>Growing up</h2>
         <h3>Three stages, earned in real hours</h3>
         <p class="lead">
-          Growth is tied to focus time you actually did — completed sessions
-          only, with time away from the keyboard subtracted. It takes weeks, and
-          that's the point.
+          Every creature grows through three stages of its own. Growth is tied
+          to focus time you actually did — completed sessions only, with time
+          away from the keyboard subtracted. It takes weeks, and that's the
+          point.
         </p>
 
         <div class="stages">
@@ -439,6 +524,10 @@
             <p>Distracting sites land on your pet's own "not now" page. Breaks are always yours. The list is yours to edit.</p>
           </div>
           <div class="card">
+            <h4>🐣 Five to choose from</h4>
+            <p>A slime, a dragon, a sparker, a ghost and a machine. Switch whenever you like — your hours come with you.</p>
+          </div>
+          <div class="card">
             <h4>🔥 Streaks</h4>
             <p>Study daily to keep the run going. Skip a day and your pet gets a little lonely.</p>
           </div>
@@ -452,7 +541,7 @@
           </div>
           <div class="card">
             <h4>🔒 Yours alone</h4>
-            <p>No account, no sync, no analytics. The extension contains no networking code at all.</p>
+            <p>No account, no sign-in, no sync, no analytics. Your timer, pet and history never leave your computer.</p>
           </div>
         </div>
       </div>
@@ -485,18 +574,30 @@
     <section id="privacy">
       <div class="wrap">
         <h2>Privacy</h2>
-        <h3>Pomodomon collects nothing</h3>
+        <h3>Your timer and your pet never leave your computer</h3>
         <p class="lead">
-          Everything the extension records — your focus history, streaks, your
-          pet's name, your block list and preferences — is stored locally on your
-          own computer using the browser's extension storage. It never leaves
-          your device.
+          Your focus history, streaks, your pet's name and species, your block
+          list and your preferences are stored on your own computer using the
+          browser's extension storage. None of it is ever sent anywhere. There
+          is no account, no sign-in, no sync and no analytics, and removing the
+          extension removes everything it stored.
         </p>
         <p class="lead">
-          There is no networking code, no analytics, and no third-party services.
-          The extension does not read the content of the pages you visit; site
-          blocking works only on addresses you chose. Removing the extension
-          removes everything it stored.
+          <b>One feature is different, and it is off until you turn it on.</b>
+          If you enable “ask your buddy”, then each time you select a sentence
+          and ask about it, that sentence — together with the page's title and
+          address — is sent to our server and passed to an AI provider to get an
+          answer. Nothing else about the page, and nothing about your browsing,
+          is sent. Your questions are not stored on our server, and no account
+          or email is involved: your copy of the extension gets a random
+          identifier, used only to count how many questions it has asked today.
+        </p>
+        <p class="lead">
+          While the feature is in preview it runs on a free AI endpoint, and
+          those providers may retain what is sent to them. If that is not a
+          trade you want to make, leave the feature off — everything else works
+          exactly as described above. Site blocking never reads page content; it
+          works only on the addresses you chose.
         </p>
         <p class="note">
           Questions or problems:

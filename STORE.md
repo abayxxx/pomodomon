@@ -27,7 +27,7 @@ version, so the two can't disagree.
 
 **Summary** (132 max, currently 121)
 
-> Focus to raise your Pomodomon — a pixel creature that studies beside you, blocks distractions, and grows with every hour.
+> Focus to raise your Pomodomon — pick from five pixel creatures that study beside you, block distractions, and grow with every hour.
 
 **Category:** Productivity · **Language:** English
 
@@ -36,12 +36,17 @@ version, so the two can't disagree.
 > Most Pomodoro timers are a countdown and a guilt trip. Pomodomon gives you a
 > study companion instead.
 >
-> Start a focus session and a little pixel creature appears in the corner of
+> Start a focus session and your creature appears in the corner of
 > your page and gets to work alongside you. Distracting sites are gated while
 > the timer runs — they land on your pet's own "not now" page instead. Every
 > minute you actually focus is banked, and your buddy grows on it, through three
 > stages you earn over weeks.
 >
+> Pick from five: a soft green slime, a small dragon, a big-eared sparker, a
+> drifting ghost, or a little machine. They're different creatures rather than
+> five colours of one, and switching keeps every hour you've banked.
+>
+> • Five creatures to choose from, each with three growth stages
 > • Pomodoro timer with work and break sessions, and a countdown on the toolbar
 > • Site blocking during focus only — breaks are always yours
 > • A pet that reacts: it studies when you study, celebrates when you finish,
@@ -53,7 +58,8 @@ version, so the two can't disagree.
 > away from the keyboard is subtracted — so the growth means something.
 >
 > Everything stays on your computer. No account, no sign-in, no sync, no
-> analytics. The extension contains no networking code at all.
+> analytics. The only thing that ever leaves your computer is a sentence you
+> deliberately ask about, and only if you switch that feature on.
 
 ---
 
@@ -102,13 +108,34 @@ usual cause of a slow review.
 
 ## Data safety
 
-Tick **does not collect** for every category. All of these are true:
+**This changed in 1.3.0 and must not be submitted as it was before.** The
+answer box sends text off the device, so "does not collect" is no longer true
+for every category and declaring otherwise is a policy violation, not a
+rounding error.
 
-- No data leaves the device — the extension makes no network requests
-- No analytics, no telemetry, no third-party services
-- No account, no sign-in
-- Page content is never read; blocking works on URLs the user chose
-- Uninstalling removes everything
+Tick **Website content** — *"Text, images, sounds, videos, or hyperlinks from
+web pages"* — and declare it as:
+
+- collected: yes
+- used for: **app functionality only**
+- sold to third parties: no
+- used for creditworthiness or lending: no
+- transferred off-device: yes, to the developer's own service and from there to
+  an AI provider, in order to produce the requested explanation
+
+Then tick the three certification boxes as usual. Everything below is still
+true and worth stating in the justification field:
+
+- No account, no sign-in, no email, no analytics, no telemetry
+- The timer, focus history, streaks, pet and block list never leave the device
+- Nothing is sent unless the user turns the feature on and selects a sentence
+- Blocking never reads page content; it works on URLs the user chose
+- Uninstalling removes everything stored locally
+
+**While the preview runs on a free AI endpoint**, the provider may retain what
+is sent. Say so in the listing and the policy. Moving to a paid endpoint with
+retention refused (`PROVIDER_DATA_POLICY = "deny"`) removes that sentence — see
+`server/README.md`.
 
 ---
 
@@ -118,15 +145,29 @@ Paste this somewhere public and give the store the URL.
 
 > **Pomodomon privacy policy**
 >
-> Pomodomon does not collect, transmit, or share any data.
+> **What never leaves your computer.** Your focus history, streaks, your pet's
+> name and species, your block list and your preferences are stored on your own
+> computer using the browser's extension storage. None of it is ever sent
+> anywhere. There is no account, no sign-in, no sync, no analytics and no
+> telemetry. Site blocking never reads the content of a page; it works only on
+> the addresses you chose.
 >
-> Everything the extension records — your focus history, streaks, your pet's
-> name, your block list and preferences — is stored locally on your own computer
-> using the browser's extension storage. It never leaves your device. The
-> extension contains no networking code, no analytics, and no third-party
-> services, and it does not read the content of the pages you visit.
+> **What leaves, and only if you ask it to.** "Ask your buddy" is off until you
+> turn it on. When it is on and you select a sentence and ask about it, that
+> sentence — along with the page's title and address — is sent to our server and
+> passed to an AI provider so it can be explained. Nothing else about the page,
+> and nothing else about your browsing, is sent. We do not store your questions
+> or the answers; we keep only a count of how many questions each copy of the
+> extension has asked, so a daily limit can be applied. No account or email is
+> involved — your copy of the extension is given a random identifier used for
+> nothing else.
 >
-> Removing the extension removes everything it stored.
+> **While this feature is in preview** it runs on a free AI endpoint, and those
+> providers may retain what is sent to them. If you would rather not make that
+> trade, leave the feature switched off; everything else works exactly as
+> described above.
+>
+> Removing the extension removes everything it stored on your computer.
 >
 > Questions: https://github.com/abayxxx/pomodomon/issues
 

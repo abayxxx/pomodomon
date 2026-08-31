@@ -1,8 +1,16 @@
 # Pixel display font
 
-**Silkscreen**, by the Silkscreen Project Authors, used for headings, buttons
-and numbers. Body text stays in the system sans so paragraphs and a 260px popup
-remain comfortable to read.
+**Silkscreen**, by the Silkscreen Project Authors, used for everything the
+extension draws — headings, buttons, numbers and body copy alike. Every glyph is
+a capital, so each surface sets it small and loose (11px/1.85 in the 260px
+popup, 12px/1.9 on the stats page) to stay comfortable across several lines.
+
+The on-page pet loads it too, which is why `pixel.woff2` is listed in
+`web_accessible_resources`: a content script can't reach an extension file that
+isn't. It's registered there with the `FontFace` API under the family name
+`Pomodomon Pixel`, because Chrome ignores an `@font-face` rule declared inside a
+shadow root. The pet's dismiss button stays in the system sans on purpose — it
+is a multiplication sign, and this is the Latin subset.
 
 `pixel.woff2` is the Latin subset (3.5 KB), which covers everything this UI
 uses. Licensed under the [OFL](OFL.txt), which permits self-hosting and

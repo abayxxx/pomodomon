@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Pomodomon",
-  "version": "1.0.0",
-  "description": "Focus to raise your Pomodomon \u2014 a pixel creature that studies beside you, blocks distractions, and grows with every hour.",
+  "version": "1.3.0",
+  "description": "Focus to raise your Pomodomon — pick from five pixel creatures that study beside you, block distractions, and grow with every hour.",
   "permissions": [
     "alarms",
     "storage",
@@ -34,7 +34,8 @@
         "https://*/*"
       ],
       "js": [
-        "src/content/pet.js"
+        "src/content/pet.js",
+        "src/content/ask.js"
       ],
       "run_at": "document_idle"
     }
@@ -48,9 +49,13 @@
         "src/common/sprite.js",
         "src/common/settings.js",
         "src/common/personality.js",
+        "src/common/species.js",
         "src/common/sanitise.js",
+        "src/common/ask.js",
+        "src/common/pixel-font.js",
         "src/common/api.js",
-        "assets/pet-sheet.png"
+        "assets/fonts/pixel.woff2",
+        "assets/pets/*.png"
       ],
       "matches": [
         "<all_urls>"

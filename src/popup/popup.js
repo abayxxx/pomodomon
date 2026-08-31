@@ -120,7 +120,7 @@ function renderSprite() {
   let state = 'idle';
   if (session?.phase === PHASE.FOCUS) state = 'study';
   else if (!isRunning(session) && session?.lastOutcome) state = 'celebrate';
-  paintSprite(els.petSprite, profile?.stage ?? 0, state);
+  paintSprite(els.petSprite, profile?.stage ?? 0, state, 1, profile?.species);
 }
 
 function renderProfile() {

@@ -7,6 +7,7 @@
 
 import { api } from "./api.js";
 import { toArray, toCount, toText, toTimestamp } from "./sanitise.js";
+import { DEFAULT_SPECIES, sanitiseSpecies } from "./species.js";
 
 export const PROFILE_KEY = "profile";
 
@@ -24,6 +25,14 @@ export const STAGES = [
 export const DEFAULT_PROFILE = Object.freeze({
   /** What you called it. Null until named — the UI says "your buddy" instead. */
   petName: null,
+  /**
+   * Which creature it is. Lives here rather than in settings because it's the
+   * pet's identity, next to its name — not a display preference. Switching is
+   * free and keeps every earned minute: growth is what's earned, the body it
+   * grew into is a choice, and locking a cosmetic behind a one-time decision
+   * only makes people resent it.
+   */
+  species: DEFAULT_SPECIES,
   totalFocusMinutes: 0,
   sessionsCompleted: 0,
   stage: 0,
@@ -216,6 +225,9 @@ export function sanitiseProfile(raw) {
 
   return {
     petName: toText(source.petName, { maxLength: MAX_NAME_LENGTH }),
+    // Absent on every profile written before this feature existed, and on any
+    // profile a future version might point at art this build doesn't have.
+    species: sanitiseSpecies(source.species),
     totalFocusMinutes,
     sessionsCompleted: toCount(source.sessionsCompleted),
     // Clamped to a stage that actually has sprites on the sheet.

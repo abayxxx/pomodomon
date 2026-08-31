@@ -1,11 +1,16 @@
-// Where the pet's frames live on the sheet.
+// Where a pet's frames live on its sheet.
 //
 // The layout is produced by tools/make_sprites.py and consumed by three
 // surfaces (the corner overlay, the popup, the block page). Nothing links
 // Python to JS, so this is the single place the geometry is written down — if
-// the sheet's shape changes, it changes here and nowhere else.
+// a sheet's shape changes, it changes here and nowhere else.
+//
+// Every species shares this geometry exactly; only the file differs. That is
+// what lets the popup, the overlay and the block page swap creature without
+// knowing anything about creatures.
 
 import { api } from './api.js';
+import { sanitiseSpecies } from './species.js';
 
 export const FRAME_PX = 64;
 export const FRAMES = 8;
@@ -64,8 +69,20 @@ export function rowFor(stage, state) {
   return safeStage * ROWS_PER_STAGE + (ROW[state] ?? ROW.idle);
 }
 
-export function sheetUrl() {
-  return api.runtime.getURL('assets/pet-sheet.png');
+/**
+ * One sheet per creature rather than one shared one: five stacked would be
+ * 512x16320, and every page would download four creatures nobody asked for.
+ */
+export function sheetUrl(species) {
+  return api.runtime.getURL(`assets/pets/${sanitiseSpecies(species)}-sheet.png`);
+}
+
+/** The runtime toolbar icon set for a creature, for chrome.action.setIcon. */
+export function iconPaths(species) {
+  const id = sanitiseSpecies(species);
+  return Object.fromEntries(
+    [16, 32, 48, 128].map((size) => [size, api.runtime.getURL(`assets/pets/${id}-${size}.png`)]),
+  );
 }
 
 /**
@@ -75,9 +92,12 @@ export function sheetUrl() {
  *
  * `scale` renders the pet larger — the whole sheet scales with it, so the frame
  * offset has to scale too or the element shows the wrong part of the sheet.
+ *
+ * `species` picks the sheet; anything unrecognised falls back to the default,
+ * so a profile from a future version can never point at a file that isn't there.
  */
-export function paintSprite(element, stage, state, scale = 1) {
-  element.style.backgroundImage = `url("${sheetUrl()}")`;
+export function paintSprite(element, stage, state, scale = 1, species) {
+  element.style.backgroundImage = `url("${sheetUrl(species)}")`;
   element.style.backgroundSize = `${SHEET_W * scale}px ${SHEET_H * scale}px`;
   element.style.backgroundPositionY = `-${rowFor(stage, state) * FRAME_PX * scale}px`;
 }
@@ -117,8 +137,8 @@ export function installKeyframes(doc, scale = 1) {
 }
 
 /** Like paintSprite, but the row plays instead of holding one frame. */
-export function animateSprite(element, stage, state, scale = 1) {
-  paintSprite(element, stage, state, scale);
+export function animateSprite(element, stage, state, scale = 1, species) {
+  paintSprite(element, stage, state, scale, species);
   const speed = SPEED[state] ?? '1s';
   element.style.animation = `${keyframesName(scale)} ${speed} steps(${FRAMES}) infinite`;
 }

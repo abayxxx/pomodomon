@@ -1,26 +1,35 @@
 #!/usr/bin/env python3
-"""Generate assets/pet-sheet.png — the pet's animation sheet.
+"""Generate assets/pets/<species>-sheet.png — one animation sheet per creature.
 
 Animations are easing curves over pose parameters rather than hand-drawn
 frames; tools/render.py turns one pose into one image. That is what makes 8
 frames per animation affordable: the in-betweens are computed, so motion can
 ease instead of stepping linearly.
 
-Layout: one animation per row, frames left to right, rows in stage-major order
-(every animation for the baby, then the mid stage, then the grown one).
-src/common/sprite.js mirrors ANIMATION_NAMES and finds a row at
-stage * len(ANIMATION_NAMES) + index.
+Every creature shares these curves. A pose is a vocabulary — squash, lean, dy,
+narrow, gaze — and each species interprets it in its own body, so adding a
+sixth creature costs a palette and a silhouette, not 408 new frames.
 
-Usage:  python3 tools/make_sprites.py
+Layout: one sheet per species; within a sheet, one animation per row, frames
+left to right, rows in stage-major order (every animation for the baby, then
+the mid stage, then the grown one). src/common/sprite.js mirrors
+ANIMATION_NAMES and finds a row at stage * len(ANIMATION_NAMES) + index.
+
+One sheet per species rather than one enormous shared one: five stacked would
+be 512x16320, and every page would load four creatures nobody asked for.
+
+Usage:  python3 tools/make_sprites.py [species-id ...]
 """
 import math
 import os
+import sys
 
 from pixels import tile, write_png
-from render import GRID, STAGES, assert_eyes_fit, bounce, ease_in_out, render_pose
+from render import GRID, assert_eyes_fit, bounce, ease_in_out, render_pose
+from species import BY_ID, SPECIES
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_DIR = os.path.join(REPO_ROOT, "assets")
+OUT_DIR = os.path.join(REPO_ROOT, "assets", "pets")
 
 FRAMES = 8
 # Each 32px frame becomes 64px on the sheet, which is how it's displayed.
@@ -277,24 +286,41 @@ BUILDERS = {
 }
 
 
-def main():
+def build_sheet(species):
+    """Every stage x every animation for one creature, as one PNG."""
     sheet_rows = []
-    labels = []
-    for stage in STAGES:
-        assert_eyes_fit(stage)
+    for stage in species.stages:
+        # The proportion that broke once: merged eyes read as a single bar.
+        assert_eyes_fit(species, stage)
         for name in ANIMATION_NAMES:
             build = BUILDERS[name]
-            frames = [render_pose(build(i), stage) for i in range(FRAMES)]
-            sheet_rows.append(frames)
-            labels.append(f"{stage.name} {name}")
+            sheet_rows.append([render_pose(build(i), stage, species) for i in range(FRAMES)])
+
+    rows, width, height = tile(sheet_rows, SCALE, frame_px=GRID)
+    path = os.path.join(OUT_DIR, f"{species.id}-sheet.png")
+    write_png(path, rows, width, height)
+    return len(sheet_rows), width, height
+
+
+def main():
+    wanted = sys.argv[1:]
+    if wanted:
+        unknown = [name for name in wanted if name not in BY_ID]
+        if unknown:
+            raise SystemExit(f"unknown species: {', '.join(unknown)}")
+        chosen = [BY_ID[name] for name in wanted]
+    else:
+        chosen = SPECIES
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    rows, width, height = tile(sheet_rows, SCALE, frame_px=GRID)
-    write_png(os.path.join(OUT_DIR, "pet-sheet.png"), rows, width, height)
+    for species in chosen:
+        count, width, height = build_sheet(species)
+        print(f"wrote assets/pets/{species.id}-sheet.png ({width}x{height}, {count} rows)")
 
-    print(f"wrote assets/pet-sheet.png ({width}x{height})")
-    print(f"  {len(STAGES)} stages x {len(ANIMATION_NAMES)} animations = {len(labels)} rows")
-    print(f"  {FRAMES} frames of {GRID * SCALE}px")
+    print(
+        f"  {len(chosen)} species x 3 stages x {len(ANIMATION_NAMES)} animations"
+        f" x {FRAMES} frames of {GRID * SCALE}px"
+    )
 
 
 if __name__ == "__main__":

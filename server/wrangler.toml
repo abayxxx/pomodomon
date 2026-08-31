@@ -1,0 +1,60 @@
+name = "pomodomon"
+main = "src/index.js"
+compatibility_date = "2026-08-01"
+
+# Explicit rather than inherited, so a deploy can't quietly change the surface.
+# Preview URLs are off: each one is a live, unauthenticated copy of this API at
+# a guessable address, which is one more thing to keep an eye on for no benefit
+# on a service with a single environment.
+workers_dev = true
+preview_urls = false
+
+# Usage rows are operations data with a short shelf life; this sweeps them.
+[triggers]
+crons = ["17 3 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pomodomon"
+database_id = "d1c0f79c-8d69-4a8e-94ac-3224c8f9dbed"
+
+[vars]
+# Which model answers. See server/src/providers/index.js for the full list:
+# openrouter | openai-compatible | gemini
+MODEL_PROVIDER = "openrouter"
+
+# The model that answers. Browse openrouter.ai/models for current ids — they
+# change often, so this is worth checking rather than trusting.
+#
+# A ":free" model needs PROVIDER_DATA_POLICY = "allow" below, because free
+# endpoints are free in exchange for retaining the prompt, and the default
+# policy refuses to route to those.
+# openrouter/free is a router: it picks whichever free model is actually
+# available at that moment. Pinning one free model id means every request fails
+# the moment that single upstream is rate-limited, which is what happened.
+MODEL_NAME = "openrouter/free"
+
+# "deny" (default) routes only to providers that keep nothing.
+# "allow" permits retention, which is what the free endpoints require.
+#
+# Currently "allow", because the model above is a free endpoint. On "allow" the
+# store listing's "collects nothing" declaration is no longer accurate and the
+# privacy policy has to say where the text goes — see server/README.md. Moving
+# to a paid model is this line back to "deny" and a redeploy.
+PROVIDER_DATA_POLICY = "allow"
+
+# The free tier's cap. Deliberately a variable and not a constant: it can be
+# tuned on real usage with `wrangler deploy`, without shipping an extension
+# update and waiting on Chrome Web Store review.
+FREE_DAILY_CAP = "10"
+PAID_DAILY_CAP = "300"
+
+PUBLIC_ORIGIN = "https://pomodomon.app"
+
+# Secrets — never put these here. Set them with:
+#   wrangler secret put MODEL_API_KEY      # OpenRouter / Gemini key
+#   wrangler secret put TOKEN_SECRET       # any long random string
+#   wrangler secret put TURNSTILE_SECRET   # from the Turnstile dashboard
+#
+# TOKEN_SECRET_PREVIOUS is optional and only used while rotating TOKEN_SECRET:
+# set it to the old value so tokens already in the wild keep verifying.

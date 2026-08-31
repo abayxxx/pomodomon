@@ -1,0 +1,10 @@
+{
+  "name": "pomodomon",
+  "version": "1.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Test harness only. The extension itself has no build step and no dependencies — nothing here ships, and tools/package.py never includes it in the store zip.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

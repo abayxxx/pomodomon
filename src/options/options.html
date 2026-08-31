@@ -117,6 +117,24 @@
         <p class="error" id="domain-error" role="alert" hidden></p>
       </section>
 
+      <!-- Placed right under the hero, because the choice is about who your
+           pet is rather than how the page behaves -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Which creature</h2>
+        </div>
+        <p class="sub" id="species-note">
+          Change whenever you like — your hours, streak and journey all come
+          with you.
+        </p>
+        <div
+          class="species-picker"
+          id="species-picker"
+          role="group"
+          aria-label="Choose your creature"
+        ></div>
+      </section>
+
       <section class="panel">
         <h2>Your pet on pages</h2>
         <div class="setting">
@@ -128,6 +146,22 @@
             aria-label="Pet size"
           ></div>
         </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Ask your buddy</h2>
+          <button class="toggle" id="ask-toggle" aria-pressed="false">Off</button>
+        </div>
+        <p class="sub">
+          Select a sentence on any page and your buddy offers to explain it —
+          or hold Alt and click a sentence to skip the dragging. Off unless you
+          turn it on.
+        </p>
+        <p class="sub notice" id="ask-notice">
+          Preview: the box works, but nothing is answering it yet. Turn this on
+          to see where explanations will appear.
+        </p>
       </section>
 
       <section class="panel">

@@ -16,7 +16,8 @@ import {
   setProfile,
   stageLabel,
 } from '../common/progress.js';
-import { animateSprite, installKeyframes } from '../common/sprite.js';
+import { animateSprite, installKeyframes, paintSprite } from '../common/sprite.js';
+import { SPECIES } from '../common/species.js';
 import { PET_SIZES, SETTINGS_KEY, getSettings, updateSettings } from '../common/settings.js';
 import {
   BLOCKLIST_KEY,
@@ -74,6 +75,10 @@ const els = {
   domainInput: document.getElementById('domain-input'),
   domainError: document.getElementById('domain-error'),
   petSize: document.getElementById('pet-size'),
+  speciesPicker: document.getElementById('species-picker'),
+  speciesNote: document.getElementById('species-note'),
+  askToggle: document.getElementById('ask-toggle'),
+  askNotice: document.getElementById('ask-notice'),
 };
 
 // The frames play here, so the keyframes have to exist in this document.
@@ -234,7 +239,7 @@ function render(profile) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  animateSprite(els.petSprite, profile.stage, 'idle', PET_SCALE);
+  animateSprite(els.petSprite, profile.stage, 'idle', PET_SCALE, profile.species);
   els.petName.textContent = displayName(profile);
   els.stageLabel.textContent = stageLabel(profile.stage);
   // Don't overwrite what someone is in the middle of typing.
@@ -252,10 +257,58 @@ function render(profile) {
   els.statStreak.textContent = String(currentStreak(profile));
   els.statBest.textContent = String(profile.bestStreak);
 
+  renderSpecies(profile);
   renderHeatmap(profile.history, today);
   renderLegend();
   renderTable(profile.history);
   renderJourney(profile.journey);
+}
+
+// --- which creature ----------------------------------------------------------
+
+/**
+ * The picker shows each creature as itself, at the stage the pet has actually
+ * reached — choosing between five babies when yours is a grown scholar would
+ * misrepresent what you'd get.
+ *
+ * Switching is free and keeps every earned minute. The pet's hours, streak and
+ * journey are the things that were earned; which body they live in is a
+ * preference, and one that should be changeable on a whim.
+ */
+function renderSpecies(profile) {
+  els.speciesPicker.replaceChildren(
+    ...SPECIES.map((species) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'species';
+      button.setAttribute('aria-pressed', String(species.id === profile.species));
+
+      const art = document.createElement('span');
+      art.className = 'species-art';
+      art.setAttribute('role', 'img');
+      art.setAttribute('aria-hidden', 'true');
+      // A still frame, not an animation: five looping creatures side by side is
+      // a fairground, and the row has to be scannable.
+      paintSprite(art, profile.stage, 'idle', 1, species.id);
+
+      const name = document.createElement('span');
+      name.className = 'species-name';
+      name.textContent = species.label;
+
+      const blurb = document.createElement('span');
+      blurb.className = 'species-blurb';
+      blurb.textContent = species.blurb;
+
+      button.append(art, name, blurb);
+      button.addEventListener('click', async () => {
+        if (species.id === profile.species) return;
+        // Everything else on the page — and every open tab — follows from the
+        // storage write, so this only has to save.
+        await setProfile({ ...(await getProfile()), species: species.id });
+      });
+      return button;
+    }),
+  );
 }
 
 // --- blocklist ---------------------------------------------------------------
@@ -335,6 +388,22 @@ function renderPetSize(current) {
   );
 }
 
+/**
+ * The only feature here that reacts to ordinary reading rather than to a
+ * session, which is why it is opt-in and why the panel says so plainly before
+ * anyone can switch it on.
+ */
+function renderAsk(enabled) {
+  els.askToggle.setAttribute('aria-pressed', String(enabled));
+  els.askToggle.textContent = enabled ? 'On' : 'Off';
+  els.askNotice.hidden = !enabled;
+}
+
+els.askToggle.addEventListener('click', async () => {
+  const enabled = els.askToggle.getAttribute('aria-pressed') === 'false';
+  renderAsk((await updateSettings({ askEnabled: enabled })).askEnabled);
+});
+
 els.rename.addEventListener('submit', async (event) => {
   event.preventDefault();
   // An empty box clears the name rather than storing '' — displayName() then
@@ -358,9 +427,15 @@ api.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (changes[PROFILE_KEY]) render(changes[PROFILE_KEY].newValue);
   if (changes[BLOCKLIST_KEY]) renderBlocklist(changes[BLOCKLIST_KEY].newValue ?? []);
-  if (changes[SETTINGS_KEY]) renderPetSize(changes[SETTINGS_KEY].newValue?.petSize);
+  if (changes[SETTINGS_KEY]) {
+    renderPetSize(changes[SETTINGS_KEY].newValue?.petSize);
+    renderAsk(Boolean(changes[SETTINGS_KEY].newValue?.askEnabled));
+  }
 });
 
 getProfile().then(render);
 getBlocklist().then(renderBlocklist);
-getSettings().then((settings) => renderPetSize(settings.petSize));
+getSettings().then((settings) => {
+  renderPetSize(settings.petSize);
+  renderAsk(settings.askEnabled);
+});

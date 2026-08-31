@@ -7,6 +7,12 @@ work alongside you. Distracting sites are gated while the timer runs. Every
 minute you actually focus is banked — and your buddy grows on it.
 
 <p align="center">
+  <img src="docs/species.png" width="696" alt="The five creatures: Sprout, a green dome in a mortarboard; Ember, a horned dragon with spines and wings; Volt, an upright creature with tall ears; Wisp, a floating translucent ghost; and Bolt, a boxy machine with a lit visor">
+</p>
+
+<p align="center"><em>Pick whichever one you like. Switching is free and keeps every hour you've banked.</em></p>
+
+<p align="center">
   <img src="docs/stages.png" width="416" alt="The pet at its three growth stages: a baby in a propeller beanie, a student in a baseball cap, and a grown scholar in a mortarboard and scarf">
 </p>
 
@@ -37,8 +43,12 @@ heatmap full of studied days: visible proof that *you* grew too.
 - **🚫 Site blocking** — distracting sites are gated during focus and land on
   your pet's own "not now" page. Breaks are never blocked. The list is yours to
   edit.
-- **🐣 A pet that grows** — three stages, each visibly its own creature, earned
-  only with real focus time.
+- **🐣 Five creatures, three stages each** — a slime, a dragon, a big-eared
+  sparker, a drifting ghost and a small machine. Each grows through three
+  visibly different stages, earned only with real focus time.
+- **💬 Ask your buddy** *(preview, off by default)* — select a sentence on any
+  page, or hold Alt and click one, and your pet offers to explain it in a
+  pixel dialogue box. The box is built; nothing is answering it yet.
 - **🔥 Daily streaks** — study each day to keep it going. Skip one and your pet
   gets a bit lonely.
 - **📊 A year of your focus** — contributions-style heatmap, totals, and a
@@ -46,8 +56,11 @@ heatmap full of studied days: visible proof that *you* grew too.
 - **✨ Personality** — name it, and it'll greet you by the hour, react when you
   hover, celebrate the hours you've spent together, and potter about on its own.
 
-**Everything stays on your machine.** No account, no sync, no analytics — the
-extension contains no network code at all.
+**Your timer and your pet stay on your machine.** No account, no sync, no
+analytics. The one exception is opt-in and off by default: if you turn on *ask
+your buddy*, the sentence you select is sent to a server and on to an AI
+provider to be explained. Nothing else about your browsing ever leaves — see
+[privacy](https://abayxxx.github.io/pomodomon/#privacy).
 
 ---
 
@@ -102,13 +115,25 @@ script.
 
 ```
 src/background/   timer, state machine, blocking rules
-src/common/       shared state, growth, personality, sprite geometry
+src/common/       shared state, growth, personality, sprite geometry, species
 src/popup/        start a session, watch the clock
 src/block/        the "not now" page blocked sites land on
-src/options/      stats page — heatmap, totals, journey, blocklist
-src/content/      the pet injected into every page
+src/options/      stats page — heatmap, totals, journey, blocklist, species picker
+src/content/      the pet, and the answer box, injected into every page
 tools/            the art generator (Python, stdlib only)
+tests/            the test suite (Node's built-in runner, no dependencies)
 ```
+
+### Tests
+
+```bash
+npm test          # node --test, no install step, no dependencies
+```
+
+Covers the pure logic — growth, streaks, the timer's idle accounting, sentence
+detection — plus the wiring that only fails once a browser loads the thing: a
+manifest naming a missing file, an import path that drifted, a `getElementById`
+for markup nobody added.
 
 ### The art is generated
 
@@ -124,8 +149,11 @@ python3 make_sprites.py    # the animation sheet
 python3 make_showcase.py   # the images in this README
 ```
 
-Change how it looks in `tools/render.py` (`RAMP` for colour, `Body` for the
-silhouette, `STAGES` for growth), or how it moves in `tools/make_sprites.py`.
+`tools/render.py` knows how to draw *a* creature; `tools/species.py` says what
+each of the five is — a palette, a silhouette, where the face sits, and the
+parts drawn behind and in front of the body. The pose vocabulary is shared, so
+one set of animation curves in `make_sprites.py` drives all five: **a sixth
+creature costs a palette and a silhouette, not 408 new frames.**
 
 Prefer hand-drawn art? Drop in a sheet matching the layout in
 [ARCHITECTURE.md](ARCHITECTURE.md) and no code changes are needed.
@@ -155,10 +183,10 @@ copy, the permission justifications, and a privacy policy ready to paste.
   `background.service_worker`, plus a `gecko` id
 - **Per-day / per-week charts** on the stats page
 - **Streak milestone rewards** at 7 / 30 / 100 days
-- A test harness in the repo — the suites currently live outside it
+- **The service behind "ask your buddy"** — the box is built and opt-in; the
+  backend it will talk to is designed but not written
 
-Beyond that, [DESIGN.md](DESIGN.md) §14 sketches a cosmetics shop, outfits, and
-more collectible creatures.
+Beyond that, [DESIGN.md](DESIGN.md) §14 sketches a cosmetics shop and outfits.
 
 ---
 

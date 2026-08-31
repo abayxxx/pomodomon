@@ -37,6 +37,15 @@ export const DEFAULT_SETTINGS = Object.freeze({
   petPosition: null,
   /** One of PET_SIZES; how large the on-page pet is drawn. */
   petSize: DEFAULT_PET_SIZE,
+  /**
+   * Whether selecting text offers to ask your buddy about it.
+   *
+   * Off until asked for, and it must stay that way. Every other feature is
+   * inert until you start a session; this one reacts to ordinary reading, so
+   * turning it on by default would change how every page behaves for someone
+   * who only ever wanted a timer.
+   */
+  askEnabled: false,
 });
 
 export function sanitiseSettings(raw) {
@@ -45,6 +54,9 @@ export function sanitiseSettings(raw) {
   const sizes = PET_SIZES.map((entry) => entry.id);
   return {
     petHidden: toBool(source.petHidden),
+    // Absent on every profile written before the feature existed, and toBool
+    // defaults to false — so an upgrade never silently switches it on.
+    askEnabled: toBool(source.askEnabled),
     petSize: sizes.includes(source.petSize) ? source.petSize : DEFAULT_PET_SIZE,
     // A position that isn't two numbers is no position; clampPosition then
     // falls back to the default corner.
