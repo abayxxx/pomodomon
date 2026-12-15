@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" shape-rendering="crispEdges" role="img">
+<title>Pomodomon (app icon)</title>
+<rect width="256" height="256" fill="#fdf8f1"/>
+<path fill="#3a4a5c" d="M50 37h156v13h-156zM76 50h104v13h-104zM89 63h78v13h-78zM89 141h13v13h-13zM167 141h13v13h-13zM76 154h26v13h-26zM154 154h26v13h-26z"/>
+<path fill="#3f9e7c" d="M89 89h78v13h-78zM63 102h130v13h-130zM50 115h156v13h-156zM37 128h182v13h-182zM37 141h39v13h-39zM102 141h52v13h-52zM180 141h39v13h-39zM37 154h39v13h-39zM102 154h52v13h-52zM180 154h39v13h-39zM24 167h91v13h-91zM141 167h91v13h-91zM24 180h208v13h-208zM37 193h182v13h-182z"/>
+<path fill="#2f7f63" d="M193 50h13v13h-13zM193 63h13v13h-13zM193 76h26v13h-26zM115 167h26v13h-26zM24 193h13v13h-13zM219 193h13v13h-13zM37 206h182v13h-182z"/>
+<path fill="#fffdf9" d="M76 141h13v13h-13zM154 141h13v13h-13z"/>
+</svg>

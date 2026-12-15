@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" shape-rendering="crispEdges" role="img">
+<title>Pomodomon (reversed)</title>
+<rect width="256" height="256" fill="#3a4a5c"/>
+<path fill="#fffdf9" d="M50 37h156v13h-156zM76 50h104v13h-104zM193 50h13v13h-13zM89 63h78v13h-78zM193 63h13v13h-13zM193 76h26v13h-26zM89 89h78v13h-78zM63 102h130v13h-130zM50 115h156v13h-156zM37 128h182v13h-182zM37 141h39v13h-39zM102 141h52v13h-52zM180 141h39v13h-39zM37 154h39v13h-39zM102 154h52v13h-52zM180 154h39v13h-39zM24 167h91v13h-91zM141 167h91v13h-91zM24 180h208v13h-208zM24 193h208v13h-208zM37 206h182v13h-182z"/>
+</svg>
