@@ -3,6 +3,7 @@
 // Read-only: it renders the profile the service worker maintains and never
 // writes to it.
 
+import { languageCode, languageOptions, targetLanguage, prepareTranslation } from '../common/translate.js';
 import { api } from '../common/api.js';
 import {
   PROFILE_KEY,
@@ -77,6 +78,11 @@ const els = {
   petSize: document.getElementById('pet-size'),
   speciesPicker: document.getElementById('species-picker'),
   speciesNote: document.getElementById('species-note'),
+  translateToggle: document.getElementById('translate-toggle'),
+  translationTarget: document.getElementById('translation-target'),
+  translateNotice: document.getElementById('translate-notice'),
+  translationSource: document.getElementById('translation-source'),
+  translateRetry: document.getElementById('translate-retry'),
 };
 
 // The frames play here, so the keyframes have to exist in this document.
@@ -386,6 +392,103 @@ function renderPetSize(current) {
   );
 }
 
+const browserLanguage = api.i18n.getUILanguage();
+const languages = languageOptions();
+const defaultName = languages.find(([code]) => code === targetLanguage('browser', browserLanguage))[1];
+els.translationTarget.add(new Option(languageCode(browserLanguage)
+  ? `Browser language (${defaultName})` : 'Browser language (English fallback)', 'browser'));
+for (const [code, label] of languages) {
+  els.translationSource.add(new Option(label, code));
+  els.translationTarget.add(new Option(label, code));
+}
+
+let preparation;
+
+function notice(message, retry = false) {
+  els.translateNotice.textContent = message;
+  els.translateNotice.hidden = !message;
+  els.translateRetry.hidden = !retry;
+}
+
+function selectedTarget() {
+  return targetLanguage(els.translationTarget.value, browserLanguage);
+}
+
+function renderTranslation(settings) {
+  const enabled = settings?.translateEnabled === true;
+  els.translateToggle.setAttribute('aria-pressed', String(enabled));
+  els.translateToggle.textContent = enabled ? 'On' : 'Off';
+  els.translationTarget.value = languageCode(settings?.translationTarget) || 'browser';
+  const target = selectedTarget();
+  els.translationSource.value = languageCode(settings?.translationSource) || (target === 'en' ? 'id' : 'en');
+  if (preparation) return;
+  if (!globalThis.Translator) {
+    els.translateToggle.disabled = !enabled;
+    notice('Local translation is unavailable. Try desktop Chrome 138 or later.');
+  } else if (enabled) {
+    const ready = settings.preparedPairs?.includes(els.translationSource.value + ':' + target);
+    notice(ready ? 'Language pack ready.' : 'Prepare this language pair before translating.', !ready);
+  } else {
+    notice('');
+  }
+}
+
+async function configureTranslation(enabled) {
+  preparation?.abort();
+  const controller = new AbortController();
+  preparation = controller;
+  const source = els.translationSource.value;
+  const target = selectedTarget();
+  const patch = {
+    translateEnabled: enabled,
+    translationTarget: els.translationTarget.value,
+    translationSource: source,
+  };
+  // Start Chrome's model requests during the user gesture, before storage I/O.
+  const ready = enabled && prepareTranslation(source, target, controller.signal, message => {
+    if (!controller.signal.aborted) notice(message);
+  });
+  const saved = await updateSettings(patch);
+  if (controller.signal.aborted) return;
+  if (!enabled) {
+    preparation = null;
+    renderTranslation(saved);
+    return;
+  }
+  const result = await ready;
+  if (controller.signal.aborted) return;
+  if (result.error) {
+    preparation = null;
+    notice(result.error, true);
+    return;
+  }
+  const { preparedPairs: previous } = await getSettings();
+  if (controller.signal.aborted) return;
+  const preparedPairs = [...new Set([...previous, source + ':' + target])];
+  await updateSettings({ preparedPairs });
+  if (controller.signal.aborted) return;
+  preparation = null;
+  notice(result.detector ? 'Ready. Your browser will detect the original language.' :
+    'Pack ready. Choose the original language manually if detection is unavailable.');
+}
+
+els.translateToggle.addEventListener('click', () => {
+  configureTranslation(els.translateToggle.getAttribute('aria-pressed') === 'false');
+});
+els.translateRetry.addEventListener('click', () => configureTranslation(true));
+for (const select of [els.translationSource, els.translationTarget]) {
+  select.addEventListener('change', () => {
+    if (els.translationSource.value === selectedTarget()) {
+      if (select === els.translationTarget) {
+        els.translationSource.value = selectedTarget() === 'en' ? 'id' : 'en';
+      } else {
+        els.translationTarget.value = selectedTarget() === 'en' ? 'id' : 'en';
+      }
+    }
+    configureTranslation(els.translateToggle.getAttribute('aria-pressed') === 'true');
+  });
+}
+
 els.rename.addEventListener('submit', async (event) => {
   event.preventDefault();
   // An empty box clears the name rather than storing '' — displayName() then
@@ -410,6 +513,7 @@ api.storage.onChanged.addListener((changes, area) => {
   if (changes[PROFILE_KEY]) render(changes[PROFILE_KEY].newValue);
   if (changes[BLOCKLIST_KEY]) renderBlocklist(changes[BLOCKLIST_KEY].newValue ?? []);
   if (changes[SETTINGS_KEY]) {
+    renderTranslation(changes[SETTINGS_KEY].newValue);
     renderPetSize(changes[SETTINGS_KEY].newValue?.petSize);
   }
 });
@@ -417,5 +521,6 @@ api.storage.onChanged.addListener((changes, area) => {
 getProfile().then(render);
 getBlocklist().then(renderBlocklist);
 getSettings().then((settings) => {
+  renderTranslation(settings);
   renderPetSize(settings.petSize);
 });

@@ -165,6 +165,7 @@ test('the relay cannot reach the timer, so it cannot break it', () => {
 test('the reading menu no longer depends on a separate Ask toggle', () => {
   assert.doesNotMatch(read('src/options/options.html'), /ask-toggle/);
   assert.doesNotMatch(read('src/content/ask.js'), /askEnabled/);
+  assert.match(read('src/options/options.html'), /translate-toggle/);
 });
 
 test('no page script uses innerHTML — Trusted Types sites would throw', () => {

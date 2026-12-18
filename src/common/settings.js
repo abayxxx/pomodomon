@@ -37,6 +37,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
   petPosition: null,
   /** One of PET_SIZES; how large the on-page pet is drawn. */
   petSize: DEFAULT_PET_SIZE,
+  translateEnabled: false,
+  translationTarget: 'browser',
+  translationSource: '',
+  preparedPairs: [],
 });
 
 export function sanitiseSettings(raw) {
@@ -45,6 +49,10 @@ export function sanitiseSettings(raw) {
   const sizes = PET_SIZES.map((entry) => entry.id);
   return {
     petHidden: toBool(source.petHidden),
+    translateEnabled: toBool(source.translateEnabled),
+    translationTarget: typeof source.translationTarget === 'string' ? source.translationTarget : 'browser',
+    translationSource: typeof source.translationSource === 'string' ? source.translationSource : '',
+    preparedPairs: Array.isArray(source.preparedPairs) ? source.preparedPairs.filter(pair => typeof pair === 'string') : [],
     petSize: sizes.includes(source.petSize) ? source.petSize : DEFAULT_PET_SIZE,
     // A position that isn't two numbers is no position; clampPosition then
     // falls back to the default corner.

@@ -149,6 +149,25 @@
       </section>
 
       <section class="panel">
+        <div class="panel-head">
+          <h2>Translate selections</h2>
+          <button class="toggle" id="translate-toggle" aria-label="Translate selections" aria-pressed="false">Off</button>
+        </div>
+        <p class="sub">
+          Choose a pair before turning this on. Keep this tab open while Chrome
+          downloads the pack. Highlight text and choose ▼ → Translate to use it.
+        </p>
+        <label class="translation-target">Prepare from
+          <select id="translation-source"></select>
+        </label>
+        <label class="translation-target">Translate into
+          <select id="translation-target"></select>
+        </label>
+        <p class="sub notice" id="translate-notice" role="status" hidden></p>
+        <button class="toggle" id="translate-retry" hidden>Prepare again</button>
+      </section>
+
+      <section class="panel">
         <h2>Your buddy's journey</h2>
         <ol class="journey" id="journey"></ol>
         <p class="empty" id="journey-empty" hidden>
