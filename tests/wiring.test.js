@@ -162,8 +162,9 @@ test('the relay cannot reach the timer, so it cannot break it', () => {
   assert.match(relay, /from '\.\.\/common\/api\.js'/);
 });
 
-test('the ask feature is off until someone turns it on', () => {
-  assert.match(read('src/common/settings.js'), /askEnabled:\s*false/);
+test('the reading menu no longer depends on a separate Ask toggle', () => {
+  assert.doesNotMatch(read('src/options/options.html'), /ask-toggle/);
+  assert.doesNotMatch(read('src/content/ask.js'), /askEnabled/);
 });
 
 test('no page script uses innerHTML — Trusted Types sites would throw', () => {

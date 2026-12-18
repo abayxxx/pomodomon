@@ -77,8 +77,6 @@ const els = {
   petSize: document.getElementById('pet-size'),
   speciesPicker: document.getElementById('species-picker'),
   speciesNote: document.getElementById('species-note'),
-  askToggle: document.getElementById('ask-toggle'),
-  askNotice: document.getElementById('ask-notice'),
 };
 
 // The frames play here, so the keyframes have to exist in this document.
@@ -388,22 +386,6 @@ function renderPetSize(current) {
   );
 }
 
-/**
- * The only feature here that reacts to ordinary reading rather than to a
- * session, which is why it is opt-in and why the panel says so plainly before
- * anyone can switch it on.
- */
-function renderAsk(enabled) {
-  els.askToggle.setAttribute('aria-pressed', String(enabled));
-  els.askToggle.textContent = enabled ? 'On' : 'Off';
-  els.askNotice.hidden = !enabled;
-}
-
-els.askToggle.addEventListener('click', async () => {
-  const enabled = els.askToggle.getAttribute('aria-pressed') === 'false';
-  renderAsk((await updateSettings({ askEnabled: enabled })).askEnabled);
-});
-
 els.rename.addEventListener('submit', async (event) => {
   event.preventDefault();
   // An empty box clears the name rather than storing '' — displayName() then
@@ -429,7 +411,6 @@ api.storage.onChanged.addListener((changes, area) => {
   if (changes[BLOCKLIST_KEY]) renderBlocklist(changes[BLOCKLIST_KEY].newValue ?? []);
   if (changes[SETTINGS_KEY]) {
     renderPetSize(changes[SETTINGS_KEY].newValue?.petSize);
-    renderAsk(Boolean(changes[SETTINGS_KEY].newValue?.askEnabled));
   }
 });
 
@@ -437,5 +418,4 @@ getProfile().then(render);
 getBlocklist().then(renderBlocklist);
 getSettings().then((settings) => {
   renderPetSize(settings.petSize);
-  renderAsk(settings.askEnabled);
 });

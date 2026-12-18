@@ -19,7 +19,6 @@
   if (document.getElementById("pomodomon-ask")) return;
 
   const url = (path) => chrome.runtime.getURL(path);
-  const { SETTINGS_KEY, getSettings } = await import(url("src/common/settings.js"));
   const { PROFILE_KEY, displayName, getProfile } = await import(
     url("src/common/progress.js")
   );
@@ -51,7 +50,6 @@
 
   await ensurePixelFont(document);
 
-  let settings = await getSettings();
   let profile = await getProfile();
 
   // --- the surfaces ---------------------------------------------------------
@@ -202,7 +200,9 @@
   chip.setAttribute("role", "group");
   chip.setAttribute("aria-label", "Ask your buddy");
 
+  const askNotice = "Send the selection, page title and host to the AI service";
   const chipGo = document.createElement("button");
+  chipGo.title = askNotice;
   chipGo.type = "button";
   const chipLabel = document.createElement("span");
   chipGo.append(chipLabel);
@@ -219,6 +219,7 @@
   menu.setAttribute("role", "menu");
   for (const mode of MODES) {
     const item = document.createElement("button");
+    item.title = askNotice;
     item.type = "button";
     item.setAttribute("role", "menuitem");
     item.append(document.createTextNode(MODE_LABEL[mode]));
@@ -316,16 +317,9 @@
     chrome.runtime.sendMessage({ type: "ASK", ...request });
 
   function mount() {
-    if (mounted || !settings.askEnabled) return;
+    if (mounted) return;
     document.documentElement.append(host);
     mounted = true;
-  }
-
-  function unmount() {
-    closeBox();
-    hideChip();
-    if (mounted) host.remove();
-    mounted = false;
   }
 
   // --- placement ------------------------------------------------------------
@@ -490,7 +484,6 @@
   }
 
   document.addEventListener("selectionchange", () => {
-    if (!settings.askEnabled) return;
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => {
       const selection = document.getSelection();
@@ -572,8 +565,8 @@
   }
 
   document.addEventListener("click", (event) => {
-    if (!settings.askEnabled || !event.altKey || event.button !== 0) return;
-    if (ours(event.target)) return;
+    if (!event.altKey || event.button !== 0) return;
+    if (ours(event.target) || isEditable(event.target)) return;
     const range = sentenceRangeAt(event.clientX, event.clientY);
     if (!range) return;
     const text = range.toString().trim();
@@ -582,13 +575,9 @@
     // Only now: a modified click that found nothing should behave normally.
     event.preventDefault();
     const selection = document.getSelection();
+    // selectionchange opens the same menu as dragging. Only a menu action sends text.
     selection.removeAllRanges();
     selection.addRange(range);
-
-    clearTimeout(settleTimer);
-    selectedText = text;
-    anchor = range.getBoundingClientRect();
-    run(inferMode(text));
   });
 
   // --- getting out of the way -----------------------------------------------
@@ -602,6 +591,7 @@
 
   document.addEventListener("mousedown", (event) => {
     if (ours(event.target)) return;
+    clearTimeout(settleTimer);
     closeBox();
     hideChip();
   });
@@ -635,9 +625,5 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
     if (changes[PROFILE_KEY]) profile = changes[PROFILE_KEY].newValue ?? profile;
-    if (changes[SETTINGS_KEY]) {
-      settings = { ...settings, ...changes[SETTINGS_KEY].newValue };
-      if (!settings.askEnabled) unmount();
-    }
   });
 })();

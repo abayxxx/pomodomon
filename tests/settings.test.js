@@ -38,14 +38,13 @@ test('storage garbage becomes usable settings', () => {
   assert.equal(sanitiseSettings(null).petSize, DEFAULT_PET_SIZE);
 });
 
-test('asking is off by default and an upgrade cannot switch it on', () => {
-  // Every other feature is inert until a session starts; this one reacts to
-  // ordinary reading, so it has to be asked for.
-  assert.equal(DEFAULT_SETTINGS.askEnabled, false);
-  assert.equal(sanitiseSettings({}).askEnabled, false);
-  assert.equal(sanitiseSettings({ petSize: 'large' }).askEnabled, false, 'an older record');
-  assert.equal(sanitiseSettings({ askEnabled: 'true' }).askEnabled, false, 'only a real boolean');
-  assert.equal(sanitiseSettings({ askEnabled: true }).askEnabled, true);
+test('old Ask preferences cannot hide the reading menu', () => {
+  assert.equal('askEnabled' in DEFAULT_SETTINGS, false);
+  for (const askEnabled of [false, true]) {
+    const settings = sanitiseSettings({ askEnabled, petSize: 'large' });
+    assert.equal('askEnabled' in settings, false);
+    assert.equal(settings.petSize, 'large');
+  }
 });
 
 test('a position off the edge is pulled back into view', () => {
