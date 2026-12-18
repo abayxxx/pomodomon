@@ -77,7 +77,7 @@ export function sheetUrl(species) {
   return api.runtime.getURL(`assets/pets/${sanitiseSpecies(species)}-sheet.png`);
 }
 
-/** The runtime toolbar icon set for a creature, for chrome.action.setIcon. */
+/** Per-creature icons for session notifications. */
 export function iconPaths(species) {
   const id = sanitiseSpecies(species);
   return Object.fromEntries(

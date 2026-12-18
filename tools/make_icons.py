@@ -1,29 +1,19 @@
 #!/usr/bin/env python3
 """Generate the toolbar and notification icons.
 
-The pet is a distance field rather than a bitmap, so each icon is rendered
-natively at its own resolution — the 16px icon is composed for 16px instead of
-being a mushy downscale of a bigger one. 128 is the exception: it upscales the
-32px render 4x so it keeps the chunky look the rest of the UI has, rather than
-turning smooth.
-
-Two sets come out of this:
-
-  assets/pet-*.png         the default, and the only icons manifest.json can
-                           name — a manifest is static, so this is what a fresh
-                           install shows before anyone chooses anything.
-  assets/pets/<id>-*.png   one set per creature, swapped in at runtime with
-                           chrome.action.setIcon when a species is picked.
+The manifest and toolbar use the pixel-exact Study Slime brand assets.
+Notifications keep the user's chosen creature.
 
 Build-time helper; nothing here ships in the extension.
 
 Usage:  python3 tools/make_icons.py
 """
 import os
+import shutil
 
 from pixels import upscale, write_png
 from render import GRID, render_pose
-from species import DEFAULT_ID, SPECIES
+from species import SPECIES
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(REPO_ROOT, "assets")
@@ -51,11 +41,12 @@ def main():
     for species in SPECIES:
         icon_set(species, PETS_DIR, species.id)
         print(f"wrote assets/pets/{species.id}-{{16,32,48,128}}.png")
-        if species.id == DEFAULT_ID:
-            # manifest.json can only name static paths, so the default creature
-            # also lands at the top level under the names the manifest uses.
-            icon_set(species, OUT_DIR, "pet")
-            print("wrote assets/pet-{16,32,48,128}.png (manifest default)")
+
+    for size in [*NATIVE_SIZES, 128]:
+        name = "store-icon-128.png" if size == 128 else f"symbol-{size}.png"
+        shutil.copyfile(os.path.join(REPO_ROOT, "brand", "png", name),
+                        os.path.join(OUT_DIR, f"pet-{size}.png"))
+    print("copied Study Slime to assets/pet-{16,32,48,128}.png")
 
 
 if __name__ == "__main__":

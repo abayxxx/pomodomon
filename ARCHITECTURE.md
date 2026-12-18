@@ -113,8 +113,8 @@ scale** (`pomodomon-play-1_5`), because the animation walks the sheet by its own
 width: the stats hero at 1.5x and the block page at 2x need different rules, and
 a shared name would have let one silently redefine the other.
 
-The static `pet-*.png` icons remain for the toolbar and notifications, which
-can't take a sheet offset.
+The toolbar always uses the Study Slime mark in `assets/pet-*.png`.
+Notifications use the selected creature from `assets/pets/`.
 
 | Session state | Pet |
 | --- | --- |

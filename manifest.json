@@ -20,6 +20,11 @@
     "128": "assets/pet-128.png"
   },
   "action": {
+    "default_icon": {
+      "16": "assets/pet-16.png",
+      "32": "assets/pet-32.png",
+      "48": "assets/pet-48.png"
+    },
     "default_popup": "src/popup/popup.html",
     "default_title": "Pomodomon"
   },

@@ -31,8 +31,8 @@ from the landing page palette, so change them there and in the script together.
 | Pixel-exact PNGs | `png/symbol-{16,32,48,64,256,512}.png` |
 | Landing page | `docs/favicon.svg`, `docs/favicon.ico`, `docs/icon-180.png`, `docs/og-image.png` |
 
-The toolbar icon is deliberately **not** this logo: the extension swaps it for
-the creature the user picked (`chrome.action.setIcon`).
+Run `python3 tools/make_icons.py` after regenerating the logo to refresh the
+extension and toolbar icons. Notifications use the selected creature.
 
 ## Rules
 

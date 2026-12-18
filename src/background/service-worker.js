@@ -24,7 +24,6 @@ import {
   setSession,
 } from '../common/session.js';
 import {
-  PROFILE_KEY,
   applyFocus,
   displayName,
   getProfile,
@@ -143,19 +142,6 @@ async function dismissOutcome() {
 
 // ------------------------------------------------------------------- feedback
 
-/**
- * The toolbar icon follows the creature. manifest.json can only name static
- * paths, so it ships the default; this is the only way the icon can ever show
- * what the user actually chose.
- */
-async function syncIcon(species) {
-  try {
-    await api.action.setIcon({ path: iconPaths(species) });
-  } catch {
-    // Not worth failing a session transition over a picture.
-  }
-}
-
 async function syncBadge(session) {
   if (!isRunning(session)) {
     await api.action.setBadgeText({ text: '' });
@@ -220,18 +206,7 @@ async function recoverFromRestart() {
   await clearAlarms();
   await syncBadge(IDLE_SESSION);
   await disableBlocking();
-  await syncIcon((await getProfile()).species);
 }
-
-// Picking a new creature has to reach the toolbar too — the options page only
-// writes the profile, and this is what turns that into a new icon.
-api.storage.onChanged.addListener(async (changes, area) => {
-  if (area !== 'local' || !changes[PROFILE_KEY]) return;
-  const { oldValue, newValue } = changes[PROFILE_KEY];
-  if (newValue?.species && newValue.species !== oldValue?.species) {
-    await syncIcon(newValue.species);
-  }
-});
 
 api.runtime.onInstalled.addListener(recoverFromRestart);
 api.runtime.onStartup.addListener(recoverFromRestart);

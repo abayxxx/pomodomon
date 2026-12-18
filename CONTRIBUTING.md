@@ -34,7 +34,7 @@ and in front of its body. To change how one **moves**, edit the pose builders in
 cd tools
 python3 make_sprites.py           # every animation sheet
 python3 make_sprites.py ember     # or just one, while you iterate
-python3 make_icons.py             # toolbar icons, per species
+python3 make_icons.py             # Study Slime toolbar icon and per-species notifications
 python3 make_showcase.py          # README and landing page images
 ```
 

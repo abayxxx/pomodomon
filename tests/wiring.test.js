@@ -44,6 +44,15 @@ test('every file the manifest names exists', () => {
   }
 });
 
+test('the toolbar keeps the Study Slime logo when the pet changes', () => {
+  for (const size of [16, 32, 48]) {
+    const icon = manifest.action.default_icon[size];
+    assert.equal(icon, manifest.icons[size]);
+    assert.deepEqual(readFileSync(join(ROOT, icon)), readFileSync(join(ROOT, `brand/png/symbol-${size}.png`)));
+  }
+  assert.doesNotMatch(read(manifest.background.service_worker), /action\.setIcon/);
+});
+
 test('every web-accessible glob matches something', () => {
   const globs = manifest.web_accessible_resources
     .flatMap((entry) => entry.resources)
