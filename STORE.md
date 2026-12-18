@@ -57,9 +57,9 @@ version, so the two can't disagree.
 > Only real focus counts. Sessions you abandon bank nothing, and time you spend
 > away from the keyboard is subtracted — so the growth means something.
 >
-> Everything stays on your computer. No account, no sign-in, no sync, no
-> analytics. The only thing that ever leaves your computer is a sentence you
-> deliberately ask about, and only if you switch that feature on.
+> Your timer and pet stay on your computer. Highlighting text and translating
+> it stay local. Choose Define, Explain or Simplify to send your selection,
+> page title and host to the Pomodomon service for an AI response.
 
 ---
 
@@ -128,7 +128,7 @@ true and worth stating in the justification field:
 
 - No account, no sign-in, no email, no analytics, no telemetry
 - The timer, focus history, streaks, pet and block list never leave the device
-- Nothing is sent unless the user turns the feature on and selects a sentence
+- Only Define, Explain and Simplify send selected text to the service
 - Blocking never reads page content; it works on URLs the user chose
 - Uninstalling removes everything stored locally
 
@@ -152,10 +152,10 @@ Paste this somewhere public and give the store the URL.
 > telemetry. Site blocking never reads the content of a page; it works only on
 > the addresses you chose.
 >
-> **What leaves, and only if you ask it to.** "Ask your buddy" is off until you
-> turn it on. When it is on and you select a sentence and ask about it, that
-> sentence — along with the page's title and address — is sent to our server and
-> passed to an AI provider so it can be explained. Nothing else about the page,
+> **What leaves when you ask.** Highlighting text or using Alt-click opens
+> the reading menu locally. Translate runs on your device. Choosing Define,
+> Explain or Simplify sends the selection, page title and host to our server,
+> where the request is passed to an AI provider so it can be explained. Nothing else about the page,
 > and nothing else about your browsing, is sent. We do not store your questions
 > or the answers; we keep only a count of how many questions each copy of the
 > extension has asked, so a daily limit can be applied. No account or email is
@@ -163,9 +163,8 @@ Paste this somewhere public and give the store the URL.
 > nothing else.
 >
 > **While this feature is in preview** it runs on a free AI endpoint, and those
-> providers may retain what is sent to them. If you would rather not make that
-> trade, leave the feature switched off; everything else works exactly as
-> described above.
+> providers may retain what is sent to them. You can use the timer, pet and
+> local translation without requesting AI explanations.
 >
 > Removing the extension removes everything it stored on your computer.
 >

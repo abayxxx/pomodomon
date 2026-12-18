@@ -46,9 +46,12 @@ heatmap full of studied days: visible proof that *you* grew too.
 - **🐣 Five creatures, three stages each** — a slime, a dragon, a big-eared
   sparker, a drifting ghost and a small machine. Each grows through three
   visibly different stages, earned only with real focus time.
-- **💬 Ask your buddy** *(preview, off by default)* — select a sentence on any
-  page, or hold Alt and click one, and your pet offers to explain it in a
-  pixel dialogue box. The box is built; nothing is answering it yet.
+- **💬 Ask your buddy** (preview) — highlight text or Alt-click a sentence
+  to see the menu. Choose Define, Explain or Simplify to ask your buddy.
+- **Translate selections** — in Options, choose a language pair and switch
+  Translate on. Keep Options open until the pack is ready. Select text on a
+  supported HTTPS page and choose **▼ → Translate**. Translation runs on
+  the device and uses none of your Ask quota. Prepare other pairs in Options.
 - **🔥 Daily streaks** — study each day to keep it going. Skip one and your pet
   gets a bit lonely.
 - **📊 A year of your focus** — contributions-style heatmap, totals, and a
@@ -57,9 +60,9 @@ heatmap full of studied days: visible proof that *you* grew too.
   hover, celebrate the hours you've spent together, and potter about on its own.
 
 **Your timer and your pet stay on your machine.** No account, no sync, no
-analytics. The one exception is opt-in and off by default: if you turn on *ask
-your buddy*, the sentence you select is sent to a server and on to an AI
-provider to be explained. Nothing else about your browsing ever leaves — see
+analytics. Highlighting text keeps it on your device. Choosing Define, Explain
+or Simplify sends the selection, page title and host to the Pomodomon service
+for an AI response. See the
 [privacy](https://abayxxx.github.io/pomodomon/#privacy).
 
 ---
@@ -183,8 +186,6 @@ copy, the permission justifications, and a privacy policy ready to paste.
   `background.service_worker`, plus a `gecko` id
 - **Per-day / per-week charts** on the stats page
 - **Streak milestone rewards** at 7 / 30 / 100 days
-- **The service behind "ask your buddy"** — the box is built and opt-in; the
-  backend it will talk to is designed but not written
 
 Beyond that, [DESIGN.md](DESIGN.md) §14 sketches a cosmetics shop and outfits.
 

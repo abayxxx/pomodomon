@@ -27,7 +27,7 @@ src/popup/                         start a session, watch the clock
 src/block/                         the "not now" page blocked sites land on
 src/options/                       stats page — heatmap, totals, journey
 src/content/pet.js                 the corner pet injected into every page
-src/content/ask.js                 the answer box (opt-in, a leaf — see below)
+src/content/ask.js                 the reading menu and answer box
 assets/                            generated icons + animation sheet
 tools/render.py                    SDF renderer — silhouette, shading, palette
 tools/make_sprites.py              animations as easing curves; builds the sheet
@@ -358,8 +358,10 @@ until the two discs merged into a single bar.
 
 ## Asking your buddy about a sentence
 
-Opt-in, off by default, and injected as its own content script — `ask.js`, with
-its own shadow root, beside `pet.js` rather than inside it.
+The reading menu lives in its own content script, `ask.js`, with its own
+shadow root beside `pet.js`. Selection and Alt-click open the menu locally.
+Define, Explain and Simplify send a request through the Ask relay. Translate
+uses Chrome on-device models prepared in Options and stays outside the relay.
 
 **It is deliberately a leaf.** Nothing in the timer, the blocking rules, the
 service worker or the pet imports from it, and a test enforces that. If the
@@ -371,10 +373,7 @@ it works entirely on your machine.
 `src/common/ask.js` holds the rules and no DOM: three fixed intents rather than
 free-form chat (a chat box in the corner of every page is exactly the
 distraction this extension exists to block), per-mode input caps, mode
-inference, the wording of every outcome, and `sentenceBounds()`. The transport
-is injected, which is what let the whole interaction ship and be exercised
-before there is anything on the other end of it — today it is a stub that says
-so in as many words.
+inference, the wording of every outcome, and `sentenceBounds()`. Tests inject a transport to exercise the interaction without the service.
 
 Two decisions worth recording:
 
