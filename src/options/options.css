@@ -189,6 +189,129 @@ h2 {
   gap: 12px;
 }
 
+.translation-target {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 320px);
+  align-items: center;
+  gap: 8px;
+}
+
+.translation-target select {
+  min-width: 0;
+  padding: 7px 10px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 2px solid var(--edge);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--shadow);
+  font: 12px/1.5 var(--display);
+  cursor: pointer;
+}
+
+.translation-target select:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.translation-target option {
+  font: inherit;
+}
+
+/* Keep the platform picker on browsers without customizable selects. */
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  .translation-target select,
+  .translation-target select::picker(select) {
+    appearance: base-select;
+  }
+
+  .translation-target select {
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+  }
+
+  .translation-target select:hover,
+  .translation-target select:open {
+    box-shadow: 3px 3px 0 var(--mint-deep);
+  }
+
+  .translation-target select::picker-icon {
+    content: "";
+    flex: none;
+    width: 14px;
+    height: 8px;
+    background: var(--ink);
+    clip-path: polygon(0 0, 100% 0, 100% 25%, 85% 25%, 85% 50%, 70% 50%,
+      70% 75%, 57% 75%, 57% 100%, 43% 100%, 43% 75%, 30% 75%,
+      30% 50%, 15% 50%, 15% 25%, 0 25%);
+  }
+
+  .translation-target select:open::picker-icon {
+    transform: rotate(180deg);
+  }
+
+  .translation-target select::picker(select) {
+    margin-block: 6px;
+    box-sizing: border-box;
+    width: anchor-size(width);
+    min-width: 0;
+    padding: 4px;
+    max-height: min(310px, 42vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--mint-deep) var(--bg);
+    background: var(--surface);
+    color: var(--ink);
+    font: 12px/1.5 var(--display);
+    border: 3px solid var(--edge);
+    box-shadow: 4px 4px 0 var(--shadow);
+  }
+
+  .translation-target option {
+    gap: 10px;
+    white-space: normal;
+    padding: 8px 10px;
+    border-radius: 0;
+    cursor: pointer;
+  }
+
+  .translation-target option::checkmark {
+    order: 1;
+    margin-left: auto;
+    content: "";
+    flex: none;
+    width: 14px;
+    height: 10px;
+    background: currentColor;
+    clip-path: polygon(0 40%, 20% 40%, 20% 60%, 40% 60%, 40% 40%, 55% 40%,
+      55% 20%, 72% 20%, 72% 0, 100% 0, 100% 30%, 85% 30%, 85% 50%,
+      70% 50%, 70% 70%, 55% 70%, 55% 100%, 28% 100%, 28% 80%, 14% 80%,
+      14% 65%, 0 65%);
+  }
+
+  .translation-target option:is(:hover, :focus-visible) {
+    background: #def2e8;
+    color: #215d49;
+  }
+
+  .translation-target option:checked {
+    background: #276f56;
+    color: #fff;
+  }
+
+  .translation-target option:focus-visible {
+    outline: 2px dashed currentColor;
+    outline-offset: -3px;
+  }
+}
+
+@media (max-width: 560px) {
+  .translation-target {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
 .toggle {
   padding: 6px 12px;
   border: 2px solid var(--edge);
