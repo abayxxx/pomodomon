@@ -27,7 +27,7 @@ version, so the two can't disagree.
 
 **Summary** (132 max, currently 121)
 
-> Focus to raise your Pomodomon — pick from five pixel creatures that study beside you, block distractions, and grow with every hour.
+> Focus to raise your Pomodomon — five pixel creatures that study beside you, block distractions, and explain what you read.
 
 **Category:** Productivity · **Language:** English
 

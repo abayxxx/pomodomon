@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Pomodomon",
   "version": "1.4.0",
-  "description": "Focus to raise your Pomodomon — five pixel creatures that study beside you, block distractions, explain what you're reading, and grow with every hour.",
+  "description": "Focus to raise your Pomodomon — five pixel creatures that study beside you, block distractions, and explain what you read.",
   "permissions": [
     "alarms",
     "storage",

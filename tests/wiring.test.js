@@ -217,6 +217,23 @@ test('every sprite row the landing page hardcodes is a real row', () => {
   }
 });
 
+test('the manifest fits the limits the Chrome Web Store enforces', () => {
+  // Learned the hard way: the store rejects the whole upload for these, after
+  // you have already built and dragged the zip in.
+  assert.ok(manifest.description.length <= 132, `description is ${manifest.description.length}/132 chars`);
+  assert.ok(manifest.name.length <= 75, `name is ${manifest.name.length}/75 chars`);
+  assert.match(manifest.version, /^\d+(\.\d+){0,3}$/, 'version must be one to four dot-separated integers');
+});
+
+test('the listed short description matches the manifest exactly', () => {
+  // Two places, one sentence. They drift the moment one is edited alone.
+  const store = read('STORE.md');
+  assert.ok(
+    store.includes(manifest.description),
+    'STORE.md short description no longer matches manifest.json',
+  );
+});
+
 test('the store zip would not carry the test harness', () => {
   const packager = read('tools/package.py');
   const include = packager.match(/INCLUDE = \[([^\]]+)\]/)[1];
