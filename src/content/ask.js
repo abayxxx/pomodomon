@@ -19,6 +19,7 @@
   if (document.getElementById("pomodomon-ask")) return;
 
   const url = (path) => chrome.runtime.getURL(path);
+  const { SETTINGS_KEY, getSettings, sanitiseSettings } = await import(url("src/common/settings.js"));
   const { PROFILE_KEY, displayName, getProfile } = await import(
     url("src/common/progress.js")
   );
@@ -31,11 +32,14 @@
     MIN_LENGTH,
     MODES,
     ask,
-    capFor,
     inferMode,
     messageFor,
     sentenceBounds,
   } = await import(url("src/common/ask.js"));
+
+  const { languageOptions, targetLanguage, translate } = await import(
+    url("src/common/translate.js")
+  );
 
   // Long enough that highlight-and-copy never summons anything.
   const SETTLE_MS = 350;
@@ -50,6 +54,7 @@
 
   await ensurePixelFont(document);
 
+  let settings = await getSettings();
   let profile = await getProfile();
 
   // --- the surfaces ---------------------------------------------------------
@@ -65,6 +70,23 @@
   style.textContent = `
     :host { all: initial; }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    .languages { display: flex; align-items: center; gap: 8px; padding: 10px 12px 0; }
+    .languages select, .foot button {
+      background: #fffdf4; border: 2px solid #1b241e; border-radius: 0;
+      color: #1b241e; padding: 4px; cursor: pointer;
+    }
+    .languages select { min-width: 0; flex: 1; font: 13px system-ui, sans-serif; }
+    .foot button { margin-left: auto; font: 10px/1.4 ${PIXEL_STACK}; padding: 4px 8px; }
+    .foot button:hover { color: #fffdf4; background: #2f8a69; }
+    .box.translation { max-height: calc(100vh - 32px); overflow: auto; overscroll-behavior: contain; }
+    .translation .answer {
+      font: 15px/1.5 system-ui, sans-serif; min-height: 3em;
+      white-space: pre-wrap; overflow-wrap: anywhere; user-select: text;
+      max-height: 35vh; overflow: auto;
+    }
+    .translation .quote { overflow-wrap: anywhere; }
+    .translation .adv { display: none; }
 
     /* The frame both surfaces share. Square corners, a double border drawn as
        stacked box-shadow rings, and a hard offset shadow with no blur — blur is
@@ -102,9 +124,10 @@
     .chip button:focus-visible { outline: 2px solid #2f8a69; outline-offset: -2px; }
     .chip .more { border-left: 3px solid #1b241e; padding: 8px 9px; }
 
-    /* Hangs below the chip. The gap clears the chip's own 6px outer ring. */
+    /* The gap clears the chip’s own 6px outer ring. */
     .menu { display: none; flex-direction: column; min-width: 176px; top: calc(100% + 9px); left: 0; }
     .menu.is-open { display: flex; }
+    .menu.above { top: auto; bottom: calc(100% + 9px); }
     .menu button { width: 100%; justify-content: flex-start; }
     .menu button + button { border-top: 3px solid #1b241e; }
     .menu .cap { margin-left: auto; font-size: 8px; color: #6d7e73; }
@@ -198,11 +221,10 @@
   const chip = document.createElement("div");
   chip.className = "px chip";
   chip.setAttribute("role", "group");
-  chip.setAttribute("aria-label", "Ask your buddy");
+  chip.setAttribute("aria-label", "Reading tools");
 
   const askNotice = "Send the selection, page title and host to the AI service";
   const chipGo = document.createElement("button");
-  chipGo.title = askNotice;
   chipGo.type = "button";
   const chipLabel = document.createElement("span");
   chipGo.append(chipLabel);
@@ -219,8 +241,8 @@
   menu.setAttribute("role", "menu");
   for (const mode of MODES) {
     const item = document.createElement("button");
-    item.title = askNotice;
     item.type = "button";
+    item.title = askNotice;
     item.setAttribute("role", "menuitem");
     item.append(document.createTextNode(MODE_LABEL[mode]));
     const cap = document.createElement("span");
@@ -235,6 +257,12 @@
     menu.append(item);
   }
 
+  // Translation is a local menu action, never a mode sent to the Ask relay.
+  const translateItem = document.createElement("button");
+  translateItem.type = "button";
+  translateItem.setAttribute("role", "menuitem");
+  translateItem.textContent = "Translate";
+  menu.append(translateItem);
   chip.append(chipGo, chipMore, menu);
 
   const box = document.createElement("div");
@@ -274,11 +302,20 @@
   main.append(portrait, textCol);
 
   const quota = el("span", "quota");
+  quota.setAttribute("role", "status");
   const adv = el("span", "adv", { textContent: "▼" });
   const foot = el("div", "foot");
-  foot.append(quota, adv);
+  const copy = el("button", "copy", { type: "button", textContent: "Copy", hidden: true });
+  const retry = el("button", "retry", { type: "button", textContent: "Retry", hidden: true });
+  foot.append(quota, adv, copy, retry);
 
-  box.append(head, main, foot);
+  const languages = el("div", "languages", { hidden: true });
+  const from = el("select", "from");
+  const to = el("select", "to");
+  from.setAttribute("aria-label", "Original language");
+  to.setAttribute("aria-label", "Translate into");
+  languages.append(from, document.createTextNode("→"), to);
+  box.append(head, languages, main, foot);
 
   const els = {
     name: nameEl,
@@ -302,6 +339,8 @@
   let requestId = 0;
   let mode = "explain";
   let mounted = false;
+  let translation = null;
+  let languageHint = "";
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -320,6 +359,14 @@
     if (mounted) return;
     document.documentElement.append(host);
     mounted = true;
+  }
+
+  function unmount() {
+    clearTimeout(settleTimer);
+    closeBox();
+    hideChip();
+    if (mounted) host.remove();
+    mounted = false;
   }
 
   // --- placement ------------------------------------------------------------
@@ -355,18 +402,46 @@
   function showChip(rect, text) {
     selectedText = text;
     anchor = rect;
-    mode = inferMode(text);
-    chipLabel.textContent = MODE_LABEL[mode];
+    const canAsk = text.length >= MIN_LENGTH;
+    mode = canAsk ? inferMode(text) : "translate";
+    chipMore.hidden = !canAsk;
+    translateItem.hidden = !settings.translateEnabled;
+    chipGo.title = canAsk ? askNotice : "Translate on this device";
+    chipLabel.textContent = canAsk ? MODE_LABEL[mode] : "Translate";
+    closeMenu();
     mount();
     chip.classList.add("is-open");
     place(chip, rect, 10);
   }
 
-  chipGo.addEventListener("click", () => run(mode));
+  chip.addEventListener("mousedown", (event) => event.preventDefault());
+  chipGo.addEventListener("click", () => mode === "translate" ? startTranslation() : run(mode));
+  translateItem.addEventListener("click", startTranslation);
+
+  function startTranslation() {
+    if (!settings.translateEnabled || !selectedText || !anchor) return;
+    if (!from.length) {
+      from.add(new Option("Detect language", ""));
+      for (const [code, label] of languageOptions()) {
+        from.add(new Option(label, code));
+        to.add(new Option(label, code));
+      }
+    }
+    from.value = "";
+    to.value = targetLanguage(settings.translationTarget, chrome.i18n.getUILanguage());
+    run("translate");
+  }
+
   chipMore.addEventListener("click", (event) => {
     event.stopPropagation();
     const open = menu.classList.toggle("is-open");
     chipMore.setAttribute("aria-expanded", String(open));
+    if (open) {
+      const rect = chip.getBoundingClientRect();
+      const below = window.innerHeight - rect.bottom;
+      menu.classList.toggle("above", below < menu.offsetHeight + EDGE + 9 && rect.top > below);
+      menu.style.left = `${Math.min(0, window.innerWidth - EDGE - menu.offsetWidth - rect.left - chip.clientLeft)}px`;
+    }
   });
 
   // --- the box --------------------------------------------------------------
@@ -410,6 +485,8 @@
   }
 
   function closeBox() {
+    translation?.abort();
+    translation = null;
     clearInterval(typeTimer);
     typeTimer = null;
     requestId += 1; // any reply still in flight is now stale
@@ -418,18 +495,68 @@
     els.adv.classList.remove("is-on");
   }
 
+  async function showTranslation(text, rect, id) {
+    translation = new AbortController();
+    const result = await translate({
+      text,
+      source: from.value,
+      target: to.value,
+      hint: languageHint,
+      preparedPairs: settings.preparedPairs,
+      signal: translation.signal,
+      progress(message) {
+        if (id === requestId) els.quota.textContent = message;
+      },
+      onSource(code) {
+        if (id === requestId) from.value = code;
+      },
+    });
+    if (!result || id !== requestId) return;
+    els.portrait.classList.remove("is-playing");
+    paintPortrait(result.error ? "idle" : "celebrate");
+    els.answer.textContent = result.error || result.answer;
+    els.answer.lang = result.error ? "en" : to.value;
+    els.quota.textContent = result.error ? "Translation unavailable" : "On device";
+    copy.hidden = Boolean(result.error);
+    retry.hidden = !result.retry;
+    place(box, rect, 12);
+  }
+
+  for (const control of [from, to, retry]) {
+    control.addEventListener(control === retry ? "click" : "change", () => run("translate"));
+  }
+  copy.addEventListener("click", async () => {
+    const id = requestId;
+    try {
+      await navigator.clipboard.writeText(els.answer.textContent);
+      if (id === requestId) copy.textContent = "Copied!";
+    } catch {
+      if (id === requestId) els.quota.textContent = "Select the text to copy manually";
+    }
+  });
+
   async function run(chosen) {
-    mode = chosen;
     if (!selectedText || !anchor) return;
+    const translating = chosen === "translate";
+    if (translating && !settings.translateEnabled) return;
+    clearTimeout(settleTimer);
+    closeBox();
+    mode = chosen;
     hideChip();
 
-    const id = (requestId += 1);
+    const id = requestId;
     const text = selectedText;
     const rect = anchor;
 
     els.name.textContent = displayName(profile);
-    els.verb.textContent = MODE_VERB[mode];
-    els.quota.textContent = "thinking";
+    box.classList.toggle("translation", translating);
+    languages.hidden = !translating;
+    copy.hidden = retry.hidden = true;
+    copy.textContent = "Copy";
+    els.answer.dir = "auto";
+    els.answer.lang = "en";
+    els.verb.textContent = translating ? "Translation" : MODE_VERB[mode];
+    els.quota.textContent = translating ? "Preparing…" : "thinking";
     els.adv.classList.remove("is-on");
     els.quote.textContent = `"${text.slice(0, 120)}${text.length > 120 ? "…" : ""}"`;
 
@@ -443,6 +570,13 @@
       Object.assign(document.createElement("span"), { className: "caret" }),
     );
     place(box, rect, 12);
+
+    if (translating) {
+      if (!shadow.activeElement || !languages.contains(shadow.activeElement)) {
+        box.focus({ preventScroll: true });
+      }
+      return showTranslation(text, rect, id);
+    }
 
     const result = await ask({
       text,
@@ -475,7 +609,7 @@
   /** A selection inside something being written is editing, not reading. */
   function isEditable(node) {
     const element = node?.nodeType === 1 ? node : node?.parentElement;
-    return Boolean(element?.closest?.("input, textarea, [contenteditable=''], [contenteditable='true']"));
+    return element?.isContentEditable || Boolean(element?.closest?.("input, textarea, select"));
   }
 
   function ours(node) {
@@ -489,8 +623,13 @@
       const selection = document.getSelection();
       if (!selection || selection.isCollapsed) return hideChip();
       const text = selection.toString().trim();
-      if (text.length < MIN_LENGTH) return hideChip();
-      if (isEditable(selection.anchorNode) || ours(selection.anchorNode)) return hideChip();
+      if (!text || (!settings.translateEnabled && text.length < MIN_LENGTH)) return hideChip();
+      if ([selection.anchorNode, selection.focusNode].some(node => isEditable(node) || ours(node))) {
+        return hideChip();
+      }
+      const node = selection.anchorNode;
+      const element = node.nodeType === 1 ? node : node.parentElement;
+      languageHint = element?.closest("[lang]")?.lang || "";
 
       if (box.classList.contains("is-open")) closeBox();
       showChip(selection.getRangeAt(0).getBoundingClientRect(), text);
@@ -625,5 +764,12 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
     if (changes[PROFILE_KEY]) profile = changes[PROFILE_KEY].newValue ?? profile;
+    if (changes[SETTINGS_KEY]) {
+      const { oldValue, newValue } = changes[SETTINGS_KEY];
+      settings = sanitiseSettings(newValue);
+      if (["translateEnabled", "translationTarget", "translationSource"].some(key => oldValue?.[key] !== newValue?.[key])) {
+        unmount();
+      }
+    }
   });
 })();

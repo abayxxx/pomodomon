@@ -57,6 +57,7 @@
         "src/common/species.js",
         "src/common/sanitise.js",
         "src/common/ask.js",
+        "src/common/translate.js",
         "src/common/pixel-font.js",
         "src/common/api.js",
         "assets/fonts/pixel.woff2",
